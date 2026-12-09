@@ -8,15 +8,18 @@
     <meta name="robots" content="noindex, follow">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      <link rel="stylesheet" href="/subpage-styles.css">
+      <link rel="stylesheet" href="/home.css">
   </head>
-  <body>
+  <body class="home-v2 sub">
     <!-- Header -->
-    <header class="site-header dark">
+    <header class="site-header">
       <div class="container nav-container">
-        <a href="/" class="logo">
-          <img src="https://parkettheidt.de/wp-content/uploads/2018/07/logo-ph-weiss.png" alt="Parkett Heidt Logo">
+        <a href="/" class="logo hv-logo">
+          <strong>Parkett Heidt</strong>
+          <span>Parkett- und Bodenleger in Haan</span>
         </a>
                 <nav>
           <button class="mobile-nav-toggle" aria-label="Toggle Navigation">
@@ -87,21 +90,23 @@
             <li><a href="/kontakt.html">Kontakt</a></li>
           </ul>
         </nav>
+        <div class="hv-actions">
+          <a class="hv-tel" href="tel:+4917673553961">0176 73553961</a>
+          <a class="hv-btn" href="/konfigurator.html">Angebot anfordern</a>
+        </div>
       </div>
     </header>
 
     <!-- Main Content -->
     <main id="app">
-      <section class="page-header" style="background-color: var(--color-accent); color: white; padding: var(--space-xl) 0 var(--space-lg); text-align: center;">
-        <div class="container">
-          <h1 class="page-title" style="color: white; margin-bottom: 0;">Impressum & Datenschutz</h1>
-        </div>
+      <section class="hv-wrap sp-top">
+        <p class="hv-eyebrow">Rechtliches</p>
+        <h1>Impressum und Datenschutz</h1>
       </section>
-
-      <section class="section">
-        <div class="container" style="max-width: 800px;">
+      <section class="hv-wrap hv-section hv-section--flush">
+        <div class="sp-prose">
           
-          <h2 class="text-primary section-title">Impressum</h2>
+          <h2>Impressum</h2>
           <h3>Angaben gemäß § 5 TMG</h3>
           <p>
             <strong>Parkett Heidt</strong><br>
@@ -124,7 +129,7 @@
           <p>[Name und Anschrift der zuständigen Kammer, z.B. Handwerkskammer Düsseldorf]</p>
           <p>Erworbener Titel: Meisterbetrieb (verliehen in der Bundesrepublik Deutschland)</p>
 
-          <h2 class="text-primary section-title" style="margin-top: var(--space-xl);">Datenschutzerklärung</h2>
+          <h2>Datenschutzerklärung</h2>
           <h3>1. Datenschutz auf einen Blick</h3>
           <h4>Allgemeine Hinweise</h4>
           <p>Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren personenbezogenen Daten passiert, wenn Sie diese Website besuchen.</p>
@@ -146,6 +151,11 @@
         </div>
       </section>
     </main>
+
+    <div class="hv-bar">
+      <a class="hv-btn hv-btn--line" href="tel:+4917673553961"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Anrufen</a>
+      <a class="hv-btn" href="/konfigurator.html">Angebot anfordern</a>
+    </div>
 
         <!-- Footer -->
     <div class="ft-strip">Schreiben Sie uns an <a href="mailto:support@parkett-heidt.de">support@parkett-heidt.de</a> oder rufen Sie uns Mo–Fr zwischen 9 und 18 Uhr an unter <a href="tel:+4917673553961">0176 73553961</a></div>

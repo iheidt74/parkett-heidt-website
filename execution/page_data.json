@@ -118,7 +118,11 @@
       }
     ],
     "cta_title": "Jetzt kostenlose Beratung anfragen",
-    "cta_text": "Wir beraten Sie gerne persönlich zu Ihrem Parkettboden-Projekt."
+    "cta_text": "Wir beraten Sie gerne persönlich zu Ihrem Parkettboden-Projekt.",
+    "group": "Hauptleistungen - Verlegung",
+    "image": "/img/home/parkett_verlegen.jpg",
+    "short": "Klassische Verlegung nach Maß.",
+    "arbeiten": "verlegen"
   },
   "dielen-verlegen.html": {
     "title": "Dielen verlegen",
@@ -234,7 +238,11 @@
         "q": "Was kosten Dielen pro m²?",
         "a": "Je nach Holzart und Breite liegen die Kosten inkl. Verlegung zwischen 60–150 €/m²."
       }
-    ]
+    ],
+    "group": "Hauptleistungen - Verlegung",
+    "image": "/img/home/dielen_verlegen.jpg",
+    "short": "Elegante Massivholzdielen für weite Räume.",
+    "arbeiten": "verlegen"
   },
   "tafelparkett-verlegen.html": {
     "title": "Tafelparkett verlegen",
@@ -298,7 +306,11 @@
         "q": "Was kostet Tafelparkett?",
         "a": "Je nach Komplexität des Musters und der Holzarten liegt der Preis bei 120–300 €/m²."
       }
-    ]
+    ],
+    "group": "Hauptleistungen - Verlegung",
+    "image": "/img/home/tafelparkett_verlegen.jpg",
+    "short": "Königliche Optik und aufwendige Muster.",
+    "arbeiten": "verlegen"
   },
   "wuerfelparkett-verlegen.html": {
     "title": "Würfelparkett verlegen",
@@ -357,7 +369,11 @@
         "q": "Ist Würfelparkett für Fußbodenheizung geeignet?",
         "a": "Ja, durch die vielen Fugen kann sich das Holz gleichmäßig ausdehnen."
       }
-    ]
+    ],
+    "group": "Hauptleistungen - Verlegung",
+    "image": "https://www.adlerparkett.com/files/adler-parkett/bilder/lightbox-1440x900/Referenzen_Lightbox_1440_900/Elegance600-Eiche-Paris-Wuerfel-3.jpg",
+    "short": "Zeitloses Design und robuste Struktur.",
+    "arbeiten": "verlegen"
   },
   "flechtparkett-verlegen.html": {
     "title": "Flechtparkett verlegen",
@@ -416,7 +432,11 @@
         "q": "Welche Holzart empfehlen Sie?",
         "a": "Eiche ist aufgrund ihrer Härte und Maserung ideal für Flechtparkett."
       }
-    ]
+    ],
+    "group": "Hauptleistungen - Verlegung",
+    "image": "/img/home/flechtparkett.jpg",
+    "short": "Besondere Akzente durch Flechtmuster.",
+    "arbeiten": "verlegen"
   },
   "lindura-holzboden.html": {
     "title": "Lindura Holzboden verlegen",
@@ -535,7 +555,142 @@
         "q": "Was kostet Lindura?",
         "a": "Lindura liegt preislich zwischen Laminat und Massivparkett – je nach Dekor zwischen 50–85 €/m² inkl. Verlegung."
       }
-    ]
+    ],
+    "group": "Hauptleistungen - Verlegung",
+    "image": "/img/home/lindura_holzboden.jpg",
+    "short": "Besonders strapazierfähig und langlebig.",
+    "arbeiten": "verlegen"
+  },
+  "vinylboden-verlegen.html": {
+    "title": "Vinylboden verlegen",
+    "hero_desc": "Moderner Designboden mit unschlagbarer Vielseitigkeit – wasserfest, leise und in zahllosen Dekoren erhältlich.",
+    "intro": "Moderne Vinylböden sind die perfekte Kombination aus Ästhetik und Funktionalität. Sie sind wasserfest, trittschalldämmend, extrem pflegeleicht und in einer riesigen Auswahl an Dekoren verfügbar – von authentischer Holzoptik bis hin zu moderner Beton- oder Steinimitation.",
+    "info_box": "Vinylboden eignet sich dank seiner Feuchtigkeitsresistenz hervorragend für Küchen und Badezimmer. Er bietet das warme Laufgefühl von Holz, ist aber so unempfindlich wie eine Fliese.",
+    "intro2": "Als Meisterbetrieb achten wir besonders auf eine exakte Vorbereitung des Untergrunds, da Vinylboden (insbesondere Klebevinyl) eine extrem ebene Fläche erfordert. Jedes Projekt beginnt mit einer genauen Feuchtigkeits- und Ebenheitsprüfung.",
+    "benefits_title": "Ihre Vorteile mit Vinylboden",
+    "process_title": "Unser Ablauf zur perfekten Vinylverlegung",
+    "benefits": [
+      {
+        "icon": "tint",
+        "title": "Wasserfest",
+        "text": "Ideal für Feuchträume wie Bäder und Küchen geeignet."
+      },
+      {
+        "icon": "volume-mute",
+        "title": "Flüsterleise",
+        "text": "Integrierte oder separate Trittschalldämmung sorgt für ruhiges Wohnen."
+      },
+      {
+        "icon": "dumbbell",
+        "title": "Robust & Pflegeleicht",
+        "text": "Resistent gegen Kratzer und leicht zu reinigen."
+      },
+      {
+        "icon": "palette",
+        "title": "Designvielfalt",
+        "text": "Täuschend echte Holz- und Steindekore für jeden Einrichtungsstil."
+      }
+    ],
+    "process": [
+      {
+        "title": "Beratung",
+        "text": "Kostenlose Vor-Ort-Beratung zur Auswahl (Klick-, Klebe- oder Rigid-Vinyl)."
+      },
+      {
+        "title": "Untergrund",
+        "text": "Spachteln und Schleifen für einen zu 100% planen Untergrund."
+      },
+      {
+        "title": "Verlegung",
+        "text": "Präzise und staubarme Verlegung durch unsere Fachkräfte."
+      },
+      {
+        "title": "Abschluss",
+        "text": "Montage von farblich passenden Sockelleisten und Übergangsprofilen."
+      }
+    ],
+    "table": {
+      "title": "Vinyl-Arten im Vergleich",
+      "columns": [
+        "Eigenschaft",
+        "Klick-Vinyl (Vollvinyl)",
+        "Klebe-Vinyl",
+        "Rigid-Vinyl (SPC)"
+      ],
+      "rows": [
+        [
+          "Aufbauhöhe",
+          "4–5 mm",
+          "2–3 mm",
+          "5–6 mm"
+        ],
+        [
+          "Verlegeart",
+          "Schwimmend",
+          "Fest verklebt",
+          "Schwimmend"
+        ],
+        [
+          "Feuchtraum (Bad)",
+          {
+            "cls": "check",
+            "val": "✓ Ja"
+          },
+          {
+            "cls": "check",
+            "val": "✓ Optimal"
+          },
+          {
+            "cls": "check",
+            "val": "✓ Ja"
+          }
+        ],
+        [
+          "Fußbodenheizung",
+          {
+            "cls": "check",
+            "val": "✓ Gut"
+          },
+          {
+            "cls": "check",
+            "val": "✓ Sehr Gut"
+          },
+          {
+            "cls": "check",
+            "val": "✓ Gut"
+          }
+        ],
+        [
+          "Untergrund-Toleranz",
+          "Gering",
+          "Keine (muss 100% plan sein)",
+          {
+            "cls": "check",
+            "val": "Etwas höher"
+          }
+        ]
+      ]
+    },
+    "faqs": [
+      {
+        "q": "Kann Vinyl auf vorhandenen Fliesen verlegt werden?",
+        "a": "Ja, in vielen Fällen ist das möglich. Dafür greifen wir oft auf sogenanntes Rigid-Vinyl (SPC) zurück, da es kleine Fugen überbrücken kann. Bei Klebevinyl müssen die Fliesen vorher komplett überspachtelt werden."
+      },
+      {
+        "q": "Ist Vinylboden gesundheitsschädlich?",
+        "a": "Nein. Moderne, zertifizierte Vinylböden namhafter Hersteller, die wir beziehen, sind frei von schädlichen Weichmachern (Phthalaten) und zu 100% wohngesund."
+      },
+      {
+        "q": "Was kostet Vinylboden verlegen pro Quadratmeter?",
+        "a": "Die Kosten hängen stark von der Verlegeart (Klicken vs. Kleben) und den notwendigen Untergrundvorbereitungen ab. Grob gerechnet liegen Sie für Verlegung und Material zwischen 50–90 €/m²."
+      }
+    ],
+    "cta_title": "Lassen Sie uns Ihren neuen Boden planen",
+    "cta_text": "Wir beraten Sie umfassend zu den verschiedenen Vinylarten und Mustern.",
+    "group": "Hauptleistungen - Verlegung",
+    "image": "/img/home/vinylboden.jpg",
+    "short": "Pflegeleichte und vielseitige Alternative.",
+    "arbeiten": "verlegen"
   },
   "laminat-verlegen.html": {
     "title": "Laminat verlegen",
@@ -639,7 +794,11 @@
         "q": "Kann Laminat in Feuchträumen verlegt werden?",
         "a": "Standard-Laminat ist nicht für Nassräume geeignet. Es gibt aber spezielle Feuchtraum-Laminate."
       }
-    ]
+    ],
+    "group": "Hauptleistungen - Verlegung",
+    "image": "/img/home/laminat.jpg",
+    "short": "Kostengünstig, robust und schnell verlegt.",
+    "arbeiten": "verlegen"
   },
   "teppich-verlegen.html": {
     "title": "Teppich verlegen",
@@ -698,7 +857,11 @@
         "q": "Kann Teppich über Fußbodenheizung verlegt werden?",
         "a": "Ja, mit dünnerem Teppich und geeigneter Unterlage funktioniert das problemlos."
       }
-    ]
+    ],
+    "group": "Hauptleistungen - Verlegung",
+    "image": "/img/home/teppich.jpg",
+    "short": "Für gemütliche und leise Raumakustik.",
+    "arbeiten": "verlegen"
   },
   "parkettaufbereitung.html": {
     "title": "Parkettaufbereitung",
@@ -762,7 +925,11 @@
         "q": "Muss ich die Möbel ausräumen?",
         "a": "Ja, der Raum sollte möglichst leer sein. Auf Wunsch helfen wir beim Umräumen."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "/img/home/parkettaufbereitung.jpg",
+    "short": "Zurück zum alten Glanz.",
+    "arbeiten": "schleifen"
   },
   "parkett-schleifen.html": {
     "title": "Parkett schleifen",
@@ -821,7 +988,11 @@
         "q": "Entstehen Gerüche?",
         "a": "Beim Schleifen kaum. Bei Versiegelung je nach Produkt leichte Gerüche."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "/img/home/parkett_schleifen_neu.jpg",
+    "short": "Staubfreies und schonendes Schleifen.",
+    "arbeiten": "schleifen"
   },
   "fussboeden-entfernen.html": {
     "title": "Fußböden entfernen",
@@ -880,7 +1051,11 @@
         "q": "Können Asbest-haltige Böden entfernt werden?",
         "a": "Ja, wir arbeiten mit zertifizierten Fachbetrieben zusammen."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "/img/home/fussboeden_entfernen.jpg",
+    "short": "Fachgerechter Rückbau alter Beläge.",
+    "arbeiten": "beratung"
   },
   "designbeschichtungen.html": {
     "title": "Designbeschichtungen",
@@ -939,7 +1114,11 @@
         "q": "Wie lange hält eine Designbeschichtung?",
         "a": "Bei fachgerechter Ausführung 15-25 Jahre und länger."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "/img/home/designbeschichtungen.jpg",
+    "short": "Moderne fugenlose Spachtelböden.",
+    "arbeiten": "beratung"
   },
   "terrassen-bauen.html": {
     "title": "Terrassen bauen",
@@ -998,7 +1177,11 @@
         "q": "Was kostet eine Terrasse?",
         "a": "90-200 €/m² inkl. Montage je nach Holzart."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "/img/home/terrassen_bauen.jpg",
+    "short": "Hochwertige Holzterrassen für den Außenbereich.",
+    "arbeiten": "beratung"
   },
   "terrassenreinigung.html": {
     "title": "Terrassenreinigung",
@@ -1057,7 +1240,11 @@
         "q": "Hochdruckreiniger?",
         "a": "Nein, wir nutzen schonende Spezialgeräte statt Hochdruck."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "/img/home/terrassenreinigung.jpg",
+    "short": "Intensive Pflege und Ölen.",
+    "arbeiten": "beratung"
   },
   "objektbau-gewerbebau.html": {
     "title": "Objektbau & Gewerbebau",
@@ -1116,7 +1303,11 @@
         "q": "Arbeiten am Wochenende?",
         "a": "Ja, auch außerhalb Ihrer Geschäftszeiten möglich."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "/img/home/objektbau.jpg",
+    "short": "Großprojekte und strapazierfähige Böden.",
+    "arbeiten": "beratung"
   },
   "tischlerarbeiten.html": {
     "title": "Tischlerarbeiten",
@@ -1175,7 +1366,11 @@
         "q": "Wie lange dauert eine Maßanfertigung?",
         "a": "2-6 Wochen von Bestellung bis Montage."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "https://images.unsplash.com/photo-1540518614846-7eded433c457?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    "short": "Individuelle Holzarbeiten nach Maß.",
+    "arbeiten": "beratung"
   },
   "tuerenbau.html": {
     "title": "Türenbau",
@@ -1234,7 +1429,11 @@
         "q": "Kann die Tür zum Parkett passen?",
         "a": "Ja! Holzart und Oberfläche stimmen wir aufeinander ab."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    "short": "Einbau und Anpassung von Innentüren.",
+    "arbeiten": "beratung"
   },
   "individuelle-beratung.html": {
     "title": "Individuelle Beratung",
@@ -1293,7 +1492,11 @@
         "q": "Wie schnell bekomme ich einen Termin?",
         "a": "In 3-5 Werktagen, bei Dringlichkeit auch kurzfristiger."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    "short": "Persönlich vor Ort oder in unserer Ausstellung.",
+    "arbeiten": "beratung"
   },
   "energetische-sanierung.html": {
     "title": "Energetische Sanierung",
@@ -1352,7 +1555,11 @@
         "q": "Muss der alte Boden raus?",
         "a": "Nicht immer. In manchen Fällen kann über dem bestehenden Aufbau gedämmt werden."
       }
-    ]
+    ],
+    "group": "Weitere Leistungen",
+    "image": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    "short": "Bodenisolierung und Trittschalldämmung.",
+    "arbeiten": "beratung"
   },
   "raumlange-massivholzdielen.html": {
     "title": "Raumlange Massivholzdielen",
@@ -1411,7 +1618,11 @@
         "q": "Was kosten raumlange Dielen?",
         "a": "Je nach Holzart und Breite ab ca. 120 €/m² aufwärts."
       }
-    ]
+    ],
+    "group": "Exklusivleistungen",
+    "image": "/img/home/raumlange_massivholzdielen.jpg",
+    "short": "Besonders exklusive Optik am Stück.",
+    "arbeiten": "verlegen"
   },
   "treppenverkleidungen.html": {
     "title": "Treppenverkleidungen",
@@ -1470,7 +1681,11 @@
         "q": "Wie lange dauert die Montage?",
         "a": "In der Regel 1-2 Tage für eine Standard-Treppe."
       }
-    ]
+    ],
+    "group": "Exklusivleistungen",
+    "image": "/img/home/treppenverkleidungen.jpg",
+    "short": "Treppen passend zum Bodenbelag.",
+    "arbeiten": "treppe"
   },
   "handlaeufe-parkett.html": {
     "title": "Handläufe aus Parkett",
@@ -1529,7 +1744,11 @@
         "q": "Kann der Handlauf zum Parkett passen?",
         "a": "Ja, wir verwenden exakt die gleiche Holzart und Oberfläche."
       }
-    ]
+    ],
+    "group": "Exklusivleistungen",
+    "image": "/img/home/handlauf_parkett.jpg",
+    "short": "Individuell gefertigte Handläufe.",
+    "arbeiten": "treppe"
   },
   "einlassungen-sauberlaeufe.html": {
     "title": "Einlassungen & Sauberläufe",
@@ -1588,7 +1807,11 @@
         "q": "Welche Matten-Arten gibt es?",
         "a": "Bürsten, Textil, Gummi oder Kombinationsmatten – je nach Beanspruchung."
       }
-    ]
+    ],
+    "group": "Exklusivleistungen",
+    "image": "/img/home/einlassungen_sauberlaeufe.jpg",
+    "short": "Integrierte Fußmatten im Eingangsbereich.",
+    "arbeiten": "beratung"
   },
   "funkenschutzplatten.html": {
     "title": "Funkenschutzplatten",
@@ -1647,7 +1870,11 @@
         "q": "Welche Mindestmaße gelten?",
         "a": "Seitlich 30 cm und vorne 50 cm über den Kaminofen hinaus (länderabhängig)."
       }
-    ]
+    ],
+    "group": "Exklusivleistungen",
+    "image": "/img/home/funkenschutzplatten.jpg",
+    "short": "Eingelassene Glas- oder Metallplatten für Kamine.",
+    "arbeiten": "beratung"
   },
   "kuechenarbeitsplatten.html": {
     "title": "Küchenarbeitsplatten",
@@ -1706,7 +1933,11 @@
         "q": "Wie pflege ich eine Holzarbeitsplatte?",
         "a": "Regelmäßiges Nachölen alle 3-6 Monate. Keine aggressiven Reiniger verwenden."
       }
-    ]
+    ],
+    "group": "Exklusivleistungen",
+    "image": "/img/home/kuechenarbeitsplatten.jpg",
+    "short": "Aus hochwertigem Massivholz montiert.",
+    "arbeiten": "beratung"
   },
   "wandverkleidungen-parkett.html": {
     "title": "Wandverkleidungen aus Parkett",
@@ -1765,7 +1996,11 @@
         "q": "Kann man das gleiche Parkett wie am Boden verwenden?",
         "a": "Ja, für ein durchgängiges Design verwenden wir oft das identische Parkett."
       }
-    ]
+    ],
+    "group": "Exklusivleistungen",
+    "image": "/img/home/wandverkleidungen_parkett.jpg",
+    "short": "Als optisches Highlight im Wohnraum.",
+    "arbeiten": "beratung"
   },
   "vinyl-nassbereich.html": {
     "title": "Vinyl im Nassbereich",
@@ -1824,6 +2059,10 @@
         "q": "Kann Vinyl auf Fliesen im Bad verlegt werden?",
         "a": "Ja, nach fachgerechter Vorbereitung kann Vinyl direkt auf vorhandene Fliesen geklebt werden."
       }
-    ]
+    ],
+    "group": "Exklusivleistungen",
+    "image": "/img/home/vinyl_nassbereich.jpg",
+    "short": "Besondere Lösungen für Badezimmer.",
+    "arbeiten": "verlegen"
   }
 }

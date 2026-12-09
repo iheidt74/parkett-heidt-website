@@ -10,17 +10,20 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+      <link rel="stylesheet" href="/subpage-styles.css">
+      <link rel="stylesheet" href="/home.css">
   </head>
-  <body>
+  <body class="home-v2 sub">
     <!-- Header -->
-    <header class="site-header dark">
+    <header class="site-header">
       <div class="container nav-container">
-        <a href="/" class="logo">
-          <img src="https://parkettheidt.de/wp-content/uploads/2018/07/logo-ph-weiss.png" alt="Parkett Heidt Logo">
+        <a href="/" class="logo hv-logo">
+          <strong>Parkett Heidt</strong>
+          <span>Parkett- und Bodenleger in Haan</span>
         </a>
                 <nav>
           <button class="mobile-nav-toggle" aria-label="Toggle Navigation">
@@ -91,240 +94,175 @@
             <li><a href="/kontakt.html">Kontakt</a></li>
           </ul>
         </nav>
+        <div class="hv-actions">
+          <a class="hv-tel" href="tel:+4917673553961">0176 73553961</a>
+          <a class="hv-btn" href="/konfigurator.html">Angebot anfordern</a>
+        </div>
       </div>
     </header>
 
     <!-- Main Content -->
     <main id="app">
-      <section class="page-header" style="background-color: var(--color-accent); color: white; padding: var(--space-xl) 0 var(--space-lg); text-align: center;">
-        <div class="container">
-          <h1 class="page-title" style="color: white; margin-bottom: 0;">Unsere Leistungen</h1>
-          <p style="font-size: 1.2rem; margin-top: var(--space-sm); color: #ccc;">Maßgeschneiderte Lösungen für Ihre Böden und Wohnträume</p>
+      <section class="hv-wrap sp-top">
+        <p class="hv-eyebrow">Unsere Leistungen</p>
+        <h1>Alles für Ihren Boden aus einer Hand</h1>
+        <p class="hv-lead">Maßgeschneiderte Lösungen für Ihre Böden und Wohnträume. Wählen Sie eine Leistung oder fragen Sie direkt Ihr Angebot an.</p>
+        <div class="hv-cta">
+          <a class="hv-btn" href="/konfigurator.html">Angebot anfordern</a>
+          <a class="hv-btn hv-btn--line" href="/referenzen.html">Unsere Projekte ansehen</a>
         </div>
       </section>
 
-      <section class="section">
-        <div class="container">
-          
-          <!-- Hauptleistungen -->
-          <h2 class="text-primary section-title"><i class="fas fa-layer-group"></i> Hauptleistungen - Verlegung</h2>
-          <div class="services-list-grid">
-            <div class="service-list-card card">
-              <img src="/img/parkett_verlegen.png" alt="Parkett verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/parkett-verlegen.html" style="color: inherit;">Parkett verlegen</a></h4>
-                <p>Klassische Verlegung nach Maß.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/dielen_verlegen.png" alt="Dielen verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/dielen-verlegen.html" style="color: inherit;">Dielen verlegen</a></h4>
-                <p>Elegante Massivholzdielen für weite Räume.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/tafelparkett_verlegen.png" alt="Tafelparkett verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/tafelparkett-verlegen.html" style="color: inherit;">Tafelparkett verlegen</a></h4>
-                <p>Königliche Optik und aufwendige Muster.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="https://www.adlerparkett.com/files/adler-parkett/bilder/lightbox-1440x900/Referenzen_Lightbox_1440_900/Elegance600-Eiche-Paris-Wuerfel-3.jpg" alt="Würfelparkett verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/wuerfelparkett-verlegen.html" style="color: inherit;">Würfelparkett verlegen</a></h4>
-                <p>Zeitloses Design und robuste Struktur.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/flechtparkett.png" alt="Flechtparkett verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/flechtparkett-verlegen.html" style="color: inherit;">Flechtparkett verlegen</a></h4>
-                <p>Besondere Akzente durch Flechtmuster.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/lindura_holzboden.png" alt="Lindura Holzboden verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/lindura-holzboden.html" style="color: inherit;">Lindura Holzboden verlegen</a></h4>
-                <p>Besonders strapazierfähig und langlebig.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/vinylboden.png" alt="Vinylboden verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/vinylboden-verlegen.html" style="color: inherit;">Vinylboden verlegen</a></h4>
-                <p>Pflegeleichte und vielseitige Alternative.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/laminat.png" alt="Laminat verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/laminat-verlegen.html" style="color: inherit;">Laminat verlegen</a></h4>
-                <p>Kostengünstig, robust und schnell verlegt.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/teppich.png" alt="Teppich verlegen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/teppich-verlegen.html" style="color: inherit;">Teppich verlegen</a></h4>
-                <p>Für gemütliche und leise Raumakustik.</p>
-              </div>
-            </div>
-          </div>
+      <section class="hv-wrap hv-section hv-section--flush">
+        <div class="hv-head"><div><p class="hv-eyebrow">Verlegen</p><h2>Neue Böden, fachgerecht verlegt</h2></div></div>
+        <div class="hv-grid sp-cards">
+          <a class="sp-card" href="/leistungen/parkett-verlegen.html">
+            <img src="/img/home/parkett_verlegen.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Parkett verlegen</strong><span>Klassische Verlegung nach Maß.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/dielen-verlegen.html">
+            <img src="/img/home/dielen_verlegen.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Dielen verlegen</strong><span>Elegante Massivholzdielen für weite Räume.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/tafelparkett-verlegen.html">
+            <img src="/img/home/tafelparkett_verlegen.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Tafelparkett verlegen</strong><span>Königliche Optik und aufwendige Muster.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/wuerfelparkett-verlegen.html">
+            <img src="https://www.adlerparkett.com/files/adler-parkett/bilder/lightbox-1440x900/Referenzen_Lightbox_1440_900/Elegance600-Eiche-Paris-Wuerfel-3.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Würfelparkett verlegen</strong><span>Zeitloses Design und robuste Struktur.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/flechtparkett-verlegen.html">
+            <img src="/img/home/flechtparkett.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Flechtparkett verlegen</strong><span>Besondere Akzente durch Flechtmuster.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/lindura-holzboden.html">
+            <img src="/img/home/lindura_holzboden.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Lindura Holzboden verlegen</strong><span>Besonders strapazierfähig und langlebig.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/vinylboden-verlegen.html">
+            <img src="/img/home/vinylboden.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Vinylboden verlegen</strong><span>Pflegeleichte und vielseitige Alternative.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/laminat-verlegen.html">
+            <img src="/img/home/laminat.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Laminat verlegen</strong><span>Kostengünstig, robust und schnell verlegt.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/teppich-verlegen.html">
+            <img src="/img/home/teppich.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Teppich verlegen</strong><span>Für gemütliche und leise Raumakustik.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+        </div>
+      </section>
 
-          <!-- Weitere Leistungen -->
-          <h2 class="text-primary section-title" style="margin-top: var(--space-xl);"><i class="fas fa-tools"></i> Weitere Leistungen</h2>
-          <div class="services-list-grid">
-            <div class="service-list-card card">
-              <img src="/img/parkettaufbereitung.png" alt="Parkettaufbereitung" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/parkettaufbereitung.html" style="color: inherit;">Parkettaufbereitung</a></h4>
-                <p>Zurück zum alten Glanz.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/parkett_schleifen_neu.png" alt="Parkett schleifen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/parkett-schleifen.html" style="color: inherit;">Parkett schleifen</a></h4>
-                <p>Staubfreies und schonendes Schleifen.</p>
-              </div>
-            </div>
-             <div class="service-list-card card">
-              <img src="/img/fussboeden_entfernen.png" alt="Fußböden entfernen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/fussboeden-entfernen.html" style="color: inherit;">Fußböden entfernen</a></h4>
-                <p>Fachgerechter Rückbau alter Beläge.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/designbeschichtungen.png" alt="Designbeschichtungen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/designbeschichtungen.html" style="color: inherit;">Designbeschichtungen</a></h4>
-                <p>Moderne fugenlose Spachtelböden.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/terrassen_bauen.png" alt="Terrassen bauen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/terrassen-bauen.html" style="color: inherit;">Terrassen bauen</a></h4>
-                <p>Hochwertige Holzterrassen für den Außenbereich.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/terrassenreinigung.png" alt="Terrassenreinigung" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/terrassenreinigung.html" style="color: inherit;">Terrassenreinigung</a></h4>
-                <p>Intensive Pflege und Ölen.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/objektbau.png" alt="Objektbau & Gewerbebau" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/objektbau-gewerbebau.html" style="color: inherit;">Objektbau & Gewerbebau</a></h4>
-                <p>Großprojekte und strapazierfähige Böden.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Tischlerarbeiten" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/tischlerarbeiten.html" style="color: inherit;">Tischlerarbeiten</a></h4>
-                <p>Individuelle Holzarbeiten nach Maß.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Türenbau" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/tuerenbau.html" style="color: inherit;">Türenbau</a></h4>
-                <p>Einbau und Anpassung von Innentüren.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Individuelle Beratung" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/individuelle-beratung.html" style="color: inherit;">Individuelle Beratung</a></h4>
-                <p>Persönlich vor Ort oder in unserer Ausstellung.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Energetische Sanierung" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/energetische-sanierung.html" style="color: inherit;">Energetische Sanierung</a></h4>
-                <p>Bodenisolierung und Trittschalldämmung.</p>
-              </div>
-            </div>
-          </div>
+      <section class="hv-wrap hv-section hv-section--flush">
+        <div class="hv-head"><div><p class="hv-eyebrow">Aufbereiten und mehr</p><h2>Schleifen, Aufbereiten und weitere Arbeiten</h2></div></div>
+        <div class="hv-grid sp-cards">
+          <a class="sp-card" href="/leistungen/parkettaufbereitung.html">
+            <img src="/img/home/parkettaufbereitung.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Parkettaufbereitung</strong><span>Zurück zum alten Glanz.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/parkett-schleifen.html">
+            <img src="/img/home/parkett_schleifen_neu.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Parkett schleifen</strong><span>Staubfreies und schonendes Schleifen.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/fussboeden-entfernen.html">
+            <img src="/img/home/fussboeden_entfernen.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Fußböden entfernen</strong><span>Fachgerechter Rückbau alter Beläge.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/designbeschichtungen.html">
+            <img src="/img/home/designbeschichtungen.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Designbeschichtungen</strong><span>Moderne fugenlose Spachtelböden.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/terrassen-bauen.html">
+            <img src="/img/home/terrassen_bauen.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Terrassen bauen</strong><span>Hochwertige Holzterrassen für den Außenbereich.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/terrassenreinigung.html">
+            <img src="/img/home/terrassenreinigung.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Terrassenreinigung</strong><span>Intensive Pflege und Ölen.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/objektbau-gewerbebau.html">
+            <img src="/img/home/objektbau.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Objektbau & Gewerbebau</strong><span>Großprojekte und strapazierfähige Böden.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/tischlerarbeiten.html">
+            <img src="https://images.unsplash.com/photo-1540518614846-7eded433c457?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Tischlerarbeiten</strong><span>Individuelle Holzarbeiten nach Maß.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/tuerenbau.html">
+            <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Türenbau</strong><span>Einbau und Anpassung von Innentüren.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/individuelle-beratung.html">
+            <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Individuelle Beratung</strong><span>Persönlich vor Ort oder in unserer Ausstellung.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/energetische-sanierung.html">
+            <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Energetische Sanierung</strong><span>Bodenisolierung und Trittschalldämmung.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+        </div>
+      </section>
 
-          <!-- Exklusivleistungen -->
-          <h2 class="text-primary section-title" style="margin-top: var(--space-xl);"><i class="fas fa-gem"></i> Exklusivleistungen</h2>
-          <div class="services-list-grid">
-            <div class="service-list-card card">
-              <img src="/img/raumlange_massivholzdielen.png" alt="Raumlange Massivholzdielen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/raumlange-massivholzdielen.html" style="color: inherit;">Raumlange Massivholzdielen</a></h4>
-                <p>Besonders exklusive Optik am Stück.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/treppenverkleidungen.png" alt="Treppenverkleidungen" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/treppenverkleidungen.html" style="color: inherit;">Treppenverkleidungen</a></h4>
-                <p>Treppen passend zum Bodenbelag.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/handlauf_parkett.png" alt="Handläufe aus Parkett" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/handlaeufe-parkett.html" style="color: inherit;">Handläufe aus Parkett</a></h4>
-                <p>Individuell gefertigte Handläufe.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/einlassungen_sauberlaeufe.png" alt="Einlassungen Sauberläufe" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/einlassungen-sauberlaeufe.html" style="color: inherit;">Einlassungen Sauberläufe</a></h4>
-                <p>Integrierte Fußmatten im Eingangsbereich.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/funkenschutzplatten.png" alt="Funkenschutzplatten" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/funkenschutzplatten.html" style="color: inherit;">Funkenschutzplatten</a></h4>
-                <p>Eingelassene Glas- oder Metallplatten für Kamine.</p>
-              </div>
-            </div>
-             <div class="service-list-card card">
-              <img src="/img/kuechenarbeitsplatten.png" alt="Küchenarbeitsplatten" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/kuechenarbeitsplatten.html" style="color: inherit;">Küchenarbeitsplatten</a></h4>
-                <p>Aus hochwertigem Massivholz montiert.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/wandverkleidungen_parkett.png" alt="Wandverkleidungen aus Parkett" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/wandverkleidungen-parkett.html" style="color: inherit;">Wandverkleidungen aus Parkett</a></h4>
-                <p>Als optisches Highlight im Wohnraum.</p>
-              </div>
-            </div>
-            <div class="service-list-card card">
-              <img src="/img/vinyl_nassbereich.png" alt="Vinyl im Nassbereich" class="service-img">
-              <div class="service-content">
-                <h4><a href="/leistungen/vinyl-nassbereich.html" style="color: inherit;">Vinyl im Nassbereich</a></h4>
-                <p>Besondere Lösungen für Badezimmer.</p>
-              </div>
-            </div>
-          </div>
+      <section class="hv-wrap hv-section hv-section--flush">
+        <div class="hv-head"><div><p class="hv-eyebrow">Besonderes</p><h2>Treppen, Massivholzdielen und Sonderlösungen</h2></div></div>
+        <div class="hv-grid sp-cards">
+          <a class="sp-card" href="/leistungen/raumlange-massivholzdielen.html">
+            <img src="/img/home/raumlange_massivholzdielen.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Raumlange Massivholzdielen</strong><span>Besonders exklusive Optik am Stück.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/treppenverkleidungen.html">
+            <img src="/img/home/treppenverkleidungen.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Treppenverkleidungen</strong><span>Treppen passend zum Bodenbelag.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/handlaeufe-parkett.html">
+            <img src="/img/home/handlauf_parkett.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Handläufe aus Parkett</strong><span>Individuell gefertigte Handläufe.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/einlassungen-sauberlaeufe.html">
+            <img src="/img/home/einlassungen_sauberlaeufe.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Einlassungen & Sauberläufe</strong><span>Integrierte Fußmatten im Eingangsbereich.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/funkenschutzplatten.html">
+            <img src="/img/home/funkenschutzplatten.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Funkenschutzplatten</strong><span>Eingelassene Glas- oder Metallplatten für Kamine.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/kuechenarbeitsplatten.html">
+            <img src="/img/home/kuechenarbeitsplatten.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Küchenarbeitsplatten</strong><span>Aus hochwertigem Massivholz montiert.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/wandverkleidungen-parkett.html">
+            <img src="/img/home/wandverkleidungen_parkett.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Wandverkleidungen aus Parkett</strong><span>Als optisches Highlight im Wohnraum.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+          <a class="sp-card" href="/leistungen/vinyl-nassbereich.html">
+            <img src="/img/home/vinyl_nassbereich.jpg" alt="" width="640" height="640" loading="lazy">
+            <span class="sp-card__body"><strong>Vinyl im Nassbereich</strong><span>Besondere Lösungen für Badezimmer.</span><span class="sp-card__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+          </a>
+        </div>
+      </section>
 
-          <div class="text-center" style="margin-top: var(--space-xl);">
-             <h3 class="text-accent" style="margin-bottom: var(--space-sm);">Interesse an unseren Leistungen?</h3>
-             <a href="/kontakt.html" class="btn btn-primary">Kontaktieren Sie uns</a>
+      <section class="hv-quote hv-dark">
+        <div class="hv-wrap hv-section">
+          <div class="hv-quote__text">
+            <p class="hv-eyebrow">Angebot anfordern</p>
+            <h2>Nicht sicher, was Ihr Boden braucht?</h2>
+            <p class="hv-lead">Beschreiben Sie Ihr Vorhaben in wenigen Schritten oder schicken Sie uns ein Foto. Wir melden uns mit einem unverbindlichen Angebot.</p>
           </div>
-
+          <div class="hv-choices">
+            <a class="hv-choice" href="/konfigurator.html">Angebot anfordern <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <button class="hv-choice" type="button" data-wa-open>Foto per WhatsApp schicken <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <a class="hv-choice" href="tel:+4917673553961">Anrufen: 0176 73553961 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
         </div>
       </section>
     </main>
+
+    <div class="hv-bar">
+      <a class="hv-btn hv-btn--line" href="tel:+4917673553961"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Anrufen</a>
+      <a class="hv-btn" href="/konfigurator.html">Angebot anfordern</a>
+    </div>
 
         <!-- Footer -->
     <div class="ft-strip">Schreiben Sie uns an <a href="mailto:support@parkett-heidt.de">support@parkett-heidt.de</a> oder rufen Sie uns Mo–Fr zwischen 9 und 18 Uhr an unter <a href="tel:+4917673553961">0176 73553961</a></div>

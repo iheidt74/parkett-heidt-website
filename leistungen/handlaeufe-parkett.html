@@ -7,16 +7,18 @@
     <meta name="description" content="Handläufe aus Parkett in Haan – passend zum Bodenbelag gefertigt. Meisterbetrieb für individuelle Handläufe.">
     <link rel="canonical" href="https://parkettheidt.de/leistungen/handlaeufe-parkett.html">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/subpage-styles.css">
+      <link rel="stylesheet" href="/home.css">
   </head>
-  <body>
+  <body class="home-v2 sub">
     <!-- Header -->
-    <header class="site-header dark">
+    <header class="site-header">
       <div class="container nav-container">
-        <a href="/" class="logo">
-          <img src="https://parkettheidt.de/wp-content/uploads/2018/07/logo-ph-weiss.png" alt="Parkett Heidt Logo">
+        <a href="/" class="logo hv-logo">
+          <strong>Parkett Heidt</strong>
+          <span>Parkett- und Bodenleger in Haan</span>
         </a>
                 <nav>
           <button class="mobile-nav-toggle" aria-label="Toggle Navigation">
@@ -87,63 +89,133 @@
             <li><a href="/kontakt.html">Kontakt</a></li>
           </ul>
         </nav>
+        <div class="hv-actions">
+          <a class="hv-tel" href="tel:+4917673553961">0176 73553961</a>
+          <a class="hv-btn" href="/konfigurator.html">Angebot anfordern</a>
+        </div>
       </div>
     </header>
-        <main>
-      <section class="service-hero">
-        <div class="container">
-          <p class="breadcrumb"><a href="/">Startseite</a> &raquo; <a href="/leistungen.html">Leistungen</a> &raquo; Handläufe aus Parkett</p>
+    <main id="app">
+      <section class="hv-wrap hv-hero sp-hero">
+        <div class="hv-hero__text">
+          <p class="sp-crumb"><a href="/">Startseite</a><span aria-hidden="true">/</span><a href="/leistungen.html">Leistungen</a><span aria-hidden="true">/</span><span>Handläufe aus Parkett</span></p>
           <h1>Handläufe aus Parkett</h1>
-          <p class="hero-desc">Individuelle Handläufe passend zu Ihrem Parkettboden – für ein stimmiges Gesamtbild.</p>
+          <p class="hv-lead">Individuelle Handläufe passend zu Ihrem Parkettboden – für ein stimmiges Gesamtbild.</p>
+          <div class="hv-cta">
+            <a class="hv-btn" href="/konfigurator.html?arbeiten=treppe">Angebot anfordern</a>
+            <a class="hv-btn hv-btn--line" href="/referenzen.html">Unsere Projekte ansehen</a>
+          </div>
+          <ul class="hv-trust">
+            <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Kostenlose Vor-Ort-Beratung</li>
+            <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Unverbindliches Angebot</li>
+            <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Privat und Gewerbe</li>
+          </ul>
+        </div>
+        <div class="hv-hero__media">
+          <img class="hv-hero__photo" src="/img/home/handlauf_parkett.jpg" alt="Handläufe aus Parkett" width="640" height="640">
         </div>
       </section>
 
-      <section class="service-detail">
-        <div class="container">
-          <p>Handläufe aus dem gleichen Holz wie Ihr Parkettboden schaffen eine durchgängige Designlinie vom Boden bis zum Geländer.</p>
-
-          <div class="info-box">
-            <h4><i class="fas fa-info-circle"></i> Wussten Sie?</h4>
+      <section class="hv-wrap hv-section hv-section--flush sp-intro">
+          <div class="sp-text">
+            <p>Handläufe aus dem gleichen Holz wie Ihr Parkettboden schaffen eine durchgängige Designlinie vom Boden bis zum Geländer.</p>
+          </div>
+          <aside class="sp-note">
+            <p class="hv-eyebrow">Gut zu wissen</p>
             <p>Holzhandläufe fühlen sich angenehm warm an und bieten im Vergleich zu Metall einen natürlichen Grip.</p>
+          </aside>
+      </section>
+
+      <section class="hv-soft">
+        <div class="hv-wrap hv-section">
+          <div class="hv-head"><div><p class="hv-eyebrow">Ihre Vorteile</p><h2>Ihre Vorteile</h2></div></div>
+          <div class="hv-grid sp-benefits">
+            <div class="sp-benefit"><span class="sp-benefit__icon"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><h3>Passend</h3><p>Gleiches Holz wie Ihr Boden.</p></div>
+            <div class="sp-benefit"><span class="sp-benefit__icon"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><h3>Warm</h3><p>Angenehme Haptik statt kaltem Metall.</p></div>
+            <div class="sp-benefit"><span class="sp-benefit__icon"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><h3>Maßarbeit</h3><p>Exakt an Ihre Treppe angepasst.</p></div>
+            <div class="sp-benefit"><span class="sp-benefit__icon"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><h3>Sicher</h3><p>Natürlicher Grip für sicheren Halt.</p></div>
           </div>
+        </div>
+      </section>
 
-          <h2><i class="fas fa-star"></i> Ihre Vorteile</h2>
-          <div class="benefits-grid">
-            <div class="benefit-item"><i class="fas fa-hand-holding"></i><div><h4>Passend</h4><p>Gleiches Holz wie Ihr Boden.</p></div></div>
-            <div class="benefit-item"><i class="fas fa-thermometer-half"></i><div><h4>Warm</h4><p>Angenehme Haptik statt kaltem Metall.</p></div></div>
-            <div class="benefit-item"><i class="fas fa-ruler-combined"></i><div><h4>Maßarbeit</h4><p>Exakt an Ihre Treppe angepasst.</p></div></div>
-            <div class="benefit-item"><i class="fas fa-shield-alt"></i><div><h4>Sicher</h4><p>Natürlicher Grip für sicheren Halt.</p></div></div>
+      <section class="hv-wrap hv-section">
+        <div class="hv-head"><div><p class="hv-eyebrow">So arbeiten wir</p><h2>Unser Ablauf</h2></div></div>
+        <div class="hv-grid hv-steps sp-steps--4">
+          <div class="hv-step"><div class="hv-step__num" aria-hidden="true">1</div><h3>Aufmaß</h3><p>Vermessung des Treppenlaufs.</p></div>
+          <div class="hv-step"><div class="hv-step__num" aria-hidden="true">2</div><h3>Holzauswahl</h3><p>Abstimmung mit Ihrem Parkettboden.</p></div>
+          <div class="hv-step"><div class="hv-step__num" aria-hidden="true">3</div><h3>Fertigung</h3><p>Handwerkliche Fertigung nach Maß.</p></div>
+          <div class="hv-step"><div class="hv-step__num" aria-hidden="true">4</div><h3>Montage</h3><p>Professionelle Montage und Finish.</p></div>
+        </div>
+      </section>
+
+      <section class="hv-soft">
+        <div class="hv-wrap hv-section sp-faq">
+          <div class="sp-faq__head">
+            <p class="hv-eyebrow">Häufige Fragen</p>
+            <h2>Gut zu wissen, bevor es losgeht</h2>
+            <p class="hv-lead">Ihre Frage ist nicht dabei? Schreiben Sie uns kurz per WhatsApp.</p>
+            <button class="hv-btn hv-photo__btn" type="button" data-wa-open>Frage per WhatsApp stellen</button>
           </div>
-
-          <h2><i class="fas fa-clipboard-list"></i> Unser Ablauf</h2>
-          <div class="process-steps">
-            <div class="process-step"><div class="step-number">1</div><h4>Aufmaß</h4><p>Vermessung des Treppenlaufs.</p></div>
-            <div class="process-step"><div class="step-number">2</div><h4>Holzauswahl</h4><p>Abstimmung mit Ihrem Parkettboden.</p></div>
-            <div class="process-step"><div class="step-number">3</div><h4>Fertigung</h4><p>Handwerkliche Fertigung nach Maß.</p></div>
-            <div class="process-step"><div class="step-number">4</div><h4>Montage</h4><p>Professionelle Montage und Finish.</p></div>
+          <div class="sp-faq__list">
+            <details><summary>Welche Profile gibt es?</summary><p>Rund, oval und eckig – wir beraten Sie zur passenden Form.</p></details>
+            <details><summary>Kann der Handlauf zum Parkett passen?</summary><p>Ja, wir verwenden exakt die gleiche Holzart und Oberfläche.</p></details>
           </div>
+        </div>
+      </section>
 
+      <section class="hv-wrap hv-section">
+        <div class="hv-head">
+          <h2>Das könnte Sie auch interessieren</h2>
+          <a class="hv-more" href="/leistungen.html">Alle Leistungen <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="hv-grid hv-tiles">
+          <a class="hv-tile" href="/leistungen/einlassungen-sauberlaeufe.html">
+            <img src="/img/home/einlassungen_sauberlaeufe.jpg" alt="Einlassungen & Sauberläufe" width="640" height="640" loading="lazy">
+            <span class="hv-tile__text">
+              <span class="hv-tile__title">Einlassungen & Sauberläufe</span>
+              <span class="hv-tile__desc">Integrierte Fußmatten im Eingangsbereich.</span>
+              <span class="hv-tile__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </span>
+          </a>
+          <a class="hv-tile" href="/leistungen/funkenschutzplatten.html">
+            <img src="/img/home/funkenschutzplatten.jpg" alt="Funkenschutzplatten" width="640" height="640" loading="lazy">
+            <span class="hv-tile__text">
+              <span class="hv-tile__title">Funkenschutzplatten</span>
+              <span class="hv-tile__desc">Eingelassene Glas- oder Metallplatten für Kamine.</span>
+              <span class="hv-tile__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </span>
+          </a>
+          <a class="hv-tile" href="/leistungen/kuechenarbeitsplatten.html">
+            <img src="/img/home/kuechenarbeitsplatten.jpg" alt="Küchenarbeitsplatten" width="640" height="640" loading="lazy">
+            <span class="hv-tile__text">
+              <span class="hv-tile__title">Küchenarbeitsplatten</span>
+              <span class="hv-tile__desc">Aus hochwertigem Massivholz montiert.</span>
+              <span class="hv-tile__more">Mehr erfahren <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </span>
+          </a>
+        </div>
+      </section>
 
-          <h2><i class="fas fa-question-circle"></i> Häufig gestellte Fragen (FAQ)</h2>
-          <div class="faq-list">
-            <div class="faq-item">
-              <button class="faq-question">Welche Profile gibt es? <i class="fas fa-chevron-down"></i></button>
-              <div class="faq-answer"><p>Rund, oval und eckig – wir beraten Sie zur passenden Form.</p></div>
-            </div>
-            <div class="faq-item">
-              <button class="faq-question">Kann der Handlauf zum Parkett passen? <i class="fas fa-chevron-down"></i></button>
-              <div class="faq-answer"><p>Ja, wir verwenden exakt die gleiche Holzart und Oberfläche.</p></div>
-            </div>
-          </div>
-
-          <div class="service-cta">
+      <section class="hv-quote hv-dark">
+        <div class="hv-wrap hv-section">
+          <div class="hv-quote__text">
+            <p class="hv-eyebrow">Angebot anfordern</p>
             <h2>Jetzt kostenlose Beratung anfragen</h2>
-            <p>Kontaktieren Sie uns für ein unverbindliches Angebot.</p>
-            <a href="/kontakt.html" class="btn">Kostenlose Beratung anfordern</a>
+            <p class="hv-lead">Kontaktieren Sie uns für ein unverbindliches Angebot.</p>
+          </div>
+          <div class="hv-choices">
+            <a class="hv-choice" href="/konfigurator.html?arbeiten=treppe">Angebot anfordern <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <button class="hv-choice" type="button" data-wa-open>Foto per WhatsApp schicken <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <a class="hv-choice" href="tel:+4917673553961">Anrufen: 0176 73553961 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </div>
         </div>
       </section>
     </main>
+
+    <div class="hv-bar">
+      <a class="hv-btn hv-btn--line" href="tel:+4917673553961"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Anrufen</a>
+      <a class="hv-btn" href="/konfigurator.html">Angebot anfordern</a>
+    </div>
 
     <!-- Footer -->
     <div class="ft-strip">Schreiben Sie uns an <a href="mailto:support@parkett-heidt.de">support@parkett-heidt.de</a> oder rufen Sie uns Mo–Fr zwischen 9 und 18 Uhr an unter <a href="tel:+4917673553961">0176 73553961</a></div>
@@ -203,6 +275,5 @@
       </div>
     </div>
     <script type="module" src="/main.js"></script>
-    <script>document.querySelectorAll('.faq-question').forEach(btn=>{btn.addEventListener('click',()=>{btn.parentElement.classList.toggle('active')})})</script>
   </body>
 </html>
