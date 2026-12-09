@@ -1099,3 +1099,33 @@ h4 { font-size: 1.25rem; }
   .has-site-bar .site-footer { padding-bottom: 88px; }
 }
 .site-header .nav-container .header-quote { flex: 0 0 auto; }
+
+/* --- Footer (new) --- */
+.site-footer.ft { background: #1d1a16; color: #cfc8bc; padding: 64px 0 28px; font-size: 1rem; }
+.ft-top { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.1fr; gap: 48px; }
+.ft-logo { font-size: 1.6rem; font-weight: 800; color: #fff !important; letter-spacing: -0.01em; }
+.ft-brand p { margin: 12px 0 20px; max-width: 34ch; color: #cfc8bc; }
+.ft-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ft-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.35); color: #fff !important; font-weight: 700; white-space: nowrap; }
+.ft-btn:hover { border-color: #fff; }
+.ft-btn--main { background: #fbf8f3; border-color: #fbf8f3; color: #1d1a16 !important; }
+.ft-btn--wa { background: #1e4d3b; border-color: #1e4d3b; }
+.ft-btn--wa:hover { background: #256149; }
+.site-footer.ft .ft-title { color: #fff; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 6px 0 16px; font-weight: 700; }
+.ft-col ul { list-style: none; margin: 0; padding: 0; }
+.ft-col li { margin: 0 0 10px; }
+.site-footer.ft a { color: #e9e3d8; text-decoration: none; }
+.site-footer.ft .ft-col a:hover { color: #8fc3a9; text-decoration: underline; }
+.ft-col address { font-style: normal; line-height: 1.9; }
+.ft-copy { margin: 44px 0 0; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 0.9rem; color: #a59d90; text-align: left; }
+@media (max-width: 980px) { .ft-top { grid-template-columns: 1fr 1fr; gap: 36px 28px; } .ft-brand { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .site-footer.ft { padding-top: 44px; text-align: left; } .ft-top { grid-template-columns: 1fr 1fr; } .ft-top > .ft-col:last-child { grid-column: 1 / -1; } .ft-actions .ft-btn { flex: 1 1 auto; } }
+@media (max-width: 768px) { .has-site-bar .site-footer.ft, .home-v2 .site-footer.ft { padding-bottom: 96px; } }
+
+/* --- WhatsApp links --- */
+.wa-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #1e4d3b; text-decoration: underline; }
+.konfig-wa { margin-top: 10px; font-size: 0.95rem; }
+.site-bar .site-bar__wa { flex: 0 0 48px; background: #1e4d3b; color: #fff; }
+.site-bar .site-bar__call { flex: 0 0 auto; padding: 0 16px; }
+.ft-top > nav.ft-col { grid-column: auto; }
+.site-header .nav-container .header-quote { justify-self: end; }

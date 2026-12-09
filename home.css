@@ -167,3 +167,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .hv-tile img { transition: none; } .hv-tile:hover img { transform: none; } }
 .hv-hero__video { display: block; background: var(--hv-soft, #f1ebe2); }
+.hv-wa { margin: 14px 0 0; }
+.hv-wa a { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--hv-green); text-decoration: underline; text-underline-offset: 3px; }
+.hv-bar .hv-btn--wa { flex: 0 0 48px; padding: 0; border-radius: 999px; }
+.hv-bar .hv-btn--line { flex: 0 0 auto; padding: 10px 16px; }

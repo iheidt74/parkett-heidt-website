@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const bar = document.createElement('div');
   bar.className = 'site-bar';
-  bar.innerHTML = '<a class="site-bar__call" href="tel:+4917673553961">' + phoneSvg + 'Anrufen</a><a class="site-bar__quote" href="/konfigurator.html">Angebot anfordern</a>';
+  bar.innerHTML = '<a class="site-bar__call" href="tel:+4917673553961">' + phoneSvg + 'Anrufen</a><a class="site-bar__wa" href="https://wa.me/4917673553961?text=Hallo%20Parkett%20Heidt%2C%20ich%20m%C3%B6chte%20ein%20Angebot%20anfragen." target="_blank" rel="noopener" aria-label="Per WhatsApp schreiben"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-3 .78.800-2.900-.2-.300A8.200 8.200 0 1 1 12 20.200zm4.500-6.100c-.25-.120-1.460-.720-1.690-.800-.230-.080-.390-.120-.560.120-.160.250-.640.800-.780.970-.140.160-.290.180-.540.060a6.700 6.700 0 0 1-2-1.230 7.400 7.400 0 0 1-1.370-1.700c-.140-.250 0-.380.110-.500.110-.110.250-.290.370-.430.120-.140.160-.250.250-.410.080-.160.040-.310-.020-.430-.060-.120-.560-1.340-.760-1.840-.200-.480-.410-.420-.560-.420h-.480c-.160 0-.430.060-.660.310-.230.250-.870.850-.870 2.070s.890 2.400 1.010 2.570c.120.160 1.750 2.670 4.240 3.740.590.260 1.050.410 1.410.520.590.190 1.130.160 1.560.100.480-.070 1.460-.600 1.670-1.170.210-.580.210-1.070.140-1.170-.060-.110-.230-.170-.470-.290z"/></svg></a><a class="site-bar__quote" href="/konfigurator.html">Angebot anfordern</a>';
   body.appendChild(bar);
   body.classList.add('has-site-bar');
 });
