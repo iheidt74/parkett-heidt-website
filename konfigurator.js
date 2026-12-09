@@ -54,6 +54,24 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
+  // --- Vorauswahl aus der Adresse, z.B. ?arbeiten=schleifen&flaeche=40 (bleibt änderbar) ---
+  const params = new URLSearchParams(window.location.search);
+  const arbeitenGrid = document.querySelector('.option-grid[data-field="arbeiten"]');
+  if (arbeitenGrid) {
+    (params.get('arbeiten') || '').split(',').forEach(value => {
+      const card = [...arbeitenGrid.querySelectorAll('.option-card')].find(c => c.dataset.value === value);
+      if (card && !card.classList.contains('selected')) {
+        card.classList.add('selected');
+        state.data.arbeiten.push(value);
+      }
+    });
+  }
+  const flaecheParam = parseInt(params.get('flaeche'), 10);
+  const flaecheInput = document.getElementById('flaeche');
+  if (flaecheInput && flaecheParam > 0 && flaecheParam <= 10000) {
+    flaecheInput.value = String(flaecheParam);
+  }
+
   // --- Channel Selection ---
   document.querySelectorAll('.channel-grid .channel-card').forEach(card => {
     card.addEventListener('click', () => {
@@ -161,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'konfig-toast';
-      toast.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#2c3e50;color:white;padding:0.75rem 1.5rem;border-radius:8px;font-size:0.95rem;z-index:9999;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.2);max-width:90%;text-align:center;';
+      toast.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#333333;color:white;padding:0.75rem 1.5rem;border-radius:8px;font-size:0.95rem;z-index:9999;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.2);max-width:90%;text-align:center;';
       document.body.appendChild(toast);
     }
     toast.textContent = msg;
@@ -250,27 +268,45 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
       }
 
-      // Build summary and show success
-      console.log('Konfigurator Data:', JSON.stringify(state.data, null, 2));
-
-      // Build mailto fallback
+      // Anfrage als Text aufbauen und über den gewählten Kanal senden.
+      // WhatsApp öffnet den Chat mit Parkett Heidt, die Nachricht ist bereits ausgefüllt.
+      const text = buildEmailBody();
       const subject = encodeURIComponent('Anfrage über Konfigurator – Parkett Heidt');
-      const body = encodeURIComponent(buildEmailBody());
-      const mailtoLink = `mailto:support@parkett-heidt.de?subject=${subject}&body=${body}`;
+      const mailtoLink = `mailto:support@parkett-heidt.de?subject=${subject}&body=${encodeURIComponent(text)}`;
+      const whatsappLink = `https://wa.me/4917673553961?text=${encodeURIComponent(text)}`;
+      const viaWhatsapp = state.data.kanal === 'whatsapp';
 
       // Show success
       document.querySelectorAll('.konfig-step').forEach(el => { el.classList.remove('active'); el.style.display = 'none'; });
       const successStep = document.querySelector('.konfig-step[data-step="success"]');
       successStep.style.display = 'block';
       successStep.classList.add('active');
+      const sendWhatsapp = document.getElementById('sendWhatsapp');
+      const sendMail = document.getElementById('sendMail');
+      sendWhatsapp.href = whatsappLink;
+      sendMail.href = mailtoLink;
+      const first = viaWhatsapp ? sendWhatsapp : sendMail;
+      const second = viaWhatsapp ? sendMail : sendWhatsapp;
+      first.classList.add('btn-send-primary');
+      second.classList.remove('btn-send-primary');
+      first.parentNode.insertBefore(first, second);
+      document.getElementById('sendHint').textContent = viaWhatsapp
+        ? 'WhatsApp öffnet sich mit Ihrer fertigen Anfrage. Tippen Sie dort nur noch auf Senden. Fotos können Sie direkt im Chat anhängen.'
+        : 'Ihr E-Mail-Programm öffnet sich mit Ihrer fertigen Anfrage. Klicken Sie dort nur noch auf Senden.';
+      document.getElementById('sendSummary').textContent = text;
 
       // Update progress to 100%
       document.querySelector('.progress-bar-fill').style.width = '100%';
       document.getElementById('currentStep').textContent = '✓';
-      document.querySelector('.step-indicator').textContent = 'Fertig!';
+      document.querySelector('.step-indicator').textContent = 'Letzter Schritt: Anfrage senden';
+      document.querySelector('.konfig-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-      // Open email client as fallback
-      window.open(mailtoLink, '_self');
+      // Gewählten Kanal direkt öffnen. Blockiert der Browser das, bleiben die Schaltflächen.
+      if (viaWhatsapp) {
+        window.open(whatsappLink, '_blank', 'noopener');
+      } else {
+        window.location.href = mailtoLink;
+      }
     });
   }
 
