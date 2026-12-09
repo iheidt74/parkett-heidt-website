@@ -54,6 +54,24 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
+  // --- Vorauswahl aus der Adresse, z.B. ?arbeiten=schleifen&flaeche=40 (bleibt änderbar) ---
+  const params = new URLSearchParams(window.location.search);
+  const arbeitenGrid = document.querySelector('.option-grid[data-field="arbeiten"]');
+  if (arbeitenGrid) {
+    (params.get('arbeiten') || '').split(',').forEach(value => {
+      const card = [...arbeitenGrid.querySelectorAll('.option-card')].find(c => c.dataset.value === value);
+      if (card && !card.classList.contains('selected')) {
+        card.classList.add('selected');
+        state.data.arbeiten.push(value);
+      }
+    });
+  }
+  const flaecheParam = parseInt(params.get('flaeche'), 10);
+  const flaecheInput = document.getElementById('flaeche');
+  if (flaecheInput && flaecheParam > 0 && flaecheParam <= 10000) {
+    flaecheInput.value = String(flaecheParam);
+  }
+
   // --- Channel Selection ---
   document.querySelectorAll('.channel-grid .channel-card').forEach(card => {
     card.addEventListener('click', () => {
