@@ -132,8 +132,8 @@
 
 .option-card.selected {
   border-color: var(--color-primary);
-  background: linear-gradient(135deg, rgba(139,90,43,0.06), rgba(176,125,71,0.1));
-  box-shadow: 0 0 0 3px rgba(139,90,43,0.15);
+  background: linear-gradient(135deg, rgba(30,77,59,0.06), rgba(143,195,169,0.1));
+  box-shadow: 0 0 0 3px rgba(30,77,59,0.15);
 }
 
 .option-card.selected::after {
@@ -230,7 +230,7 @@
 .konfig-field textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(139,90,43,0.15);
+  box-shadow: 0 0 0 3px rgba(30,77,59,0.15);
 }
 
 .konfig-field input.error,
@@ -320,7 +320,7 @@
 .upload-zone:hover,
 .upload-zone.dragover {
   border-color: var(--color-primary);
-  background: rgba(139,90,43,0.04);
+  background: rgba(30,77,59,0.04);
 }
 
 .upload-zone i {
@@ -421,7 +421,7 @@
 }
 
 .channel-card:hover { border-color: var(--color-primary-light); }
-.channel-card.selected { border-color: var(--color-primary); background: rgba(139,90,43,0.06); }
+.channel-card.selected { border-color: var(--color-primary); background: rgba(30,77,59,0.06); }
 
 .channel-card i { font-size: 1.5rem; margin-bottom: 0.25rem; }
 .channel-card span { font-size: 0.82rem; font-weight: 500; }

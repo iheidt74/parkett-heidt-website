@@ -1,19 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 /* --- CSS Variables & Design System --- */
 :root {
   /* Colors */
-  --color-primary: #8b5a2b; /* Warm Wood/Brown */
-  --color-primary-dark: #633e1c;
-  --color-primary-light: #b07d47;
-  --color-accent: #2c3e50; /* Professional Charcoal/Blue */
-  --color-text: #333333;
-  --color-text-light: #666666;
-  --color-bg: #f9f7f3; /* Warm Off-white */
+  --color-primary: #1e4d3b; /* Dark green */
+  --color-primary-dark: #163b2d;
+  --color-primary-light: #8fc3a9;
+  --color-accent: #1d1a16; /* Ink */
+  --color-text: #1d1a16;
+  --color-text-light: #5f584e;
+  --color-bg: #fbf8f3; /* Warm white */
   --color-bg-alt: #ffffff;
-  --color-border: #e0d8cc;
+  --color-border: #d8cfc2;
 
   /* Typography */
-  --font-heading: 'Outfit', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-heading: 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
 
   /* Spacing */
   --space-xs: 0.5rem;
@@ -120,9 +121,9 @@ h4 { font-size: 1.25rem; }
 /* Buttons */
 .btn {
   display: inline-block;
-  padding: 0.75rem 1.5rem;
-  border-radius: 4px;
-  font-weight: 500;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-weight: 700;
   text-align: center;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -152,7 +153,7 @@ h4 { font-size: 1.25rem; }
 /* Cards */
 .card {
   background: var(--color-bg-alt);
-  border-radius: 8px;
+  border-radius: 16px;
   padding: var(--space-md);
   box-shadow: var(--shadow-sm);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -327,7 +328,7 @@ h4 { font-size: 1.25rem; }
 .col-white hr { border-color: rgba(0,0,0,0.1); }
 
 .col-dark {
-  background-color: #3b2b20;
+  background-color: #1d1a16;
   color: white;
 }
 .col-dark h4 { color: white; }
@@ -335,7 +336,7 @@ h4 { font-size: 1.25rem; }
 .col-dark a:hover { color: rgba(255,255,255,0.7) !important; }
 
 .col-primary {
-  background-color: #a86c32;
+  background-color: #1e4d3b;
   color: white;
 }
 .col-primary h4 { color: white; }
@@ -738,7 +739,7 @@ h4 { font-size: 1.25rem; }
 
 /* Footer */
 .site-footer {
-  background-color: #3b2b20; /* Dark brown matching the image */
+  background-color: #1d1a16; /* Dark brown matching the image */
   color: #ddd;
   padding: var(--space-xl) 0 var(--space-md);
   font-size: 0.95rem;
@@ -762,7 +763,7 @@ h4 { font-size: 1.25rem; }
 }
 
 .text-primary-light {
-  color: #dcb38a !important; /* The golden/orange color in the image */
+  color: #8fc3a9 !important; /* The golden/orange color in the image */
 }
 
 .footer-top {
@@ -830,7 +831,7 @@ h4 { font-size: 1.25rem; }
   width: 40px;
   height: 40px;
   background-color: white;
-  color: #3b2b20;
+  color: #1d1a16;
   border-radius: 50%;
   font-size: 1.25rem;
   transition: transform var(--transition-fast);
@@ -1062,3 +1063,39 @@ h4 { font-size: 1.25rem; }
 }
 
 
+
+/* --- Sitewide quote actions (injected by main.js on subpages) --- */
+.header-quote {
+  display: none;
+  align-items: center;
+  margin-left: var(--space-sm);
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: #fbf8f3;
+  color: #1d1a16 !important;
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.header-quote:hover { background: #ffffff; }
+@media (min-width: 1100px) { .header-quote { display: inline-flex; } }
+
+.site-bar { display: none; }
+@media (max-width: 768px) {
+  .site-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+    display: flex; gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: #fbf8f3; border-top: 1px solid #d8cfc2;
+  }
+  .site-bar a {
+    flex: 1 1 0; min-width: 0; min-height: 48px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 999px; font-weight: 700; font-size: 16px; text-decoration: none;
+  }
+  .site-bar__call { border: 2px solid #1d1a16; color: #1d1a16; }
+  .site-bar__quote { background: #1e4d3b; color: #ffffff; }
+  .has-site-bar .site-footer { padding-bottom: 88px; }
+}
+.site-header .nav-container .header-quote { flex: 0 0 auto; }

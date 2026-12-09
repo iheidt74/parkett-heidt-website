@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'konfig-toast';
-      toast.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#2c3e50;color:white;padding:0.75rem 1.5rem;border-radius:8px;font-size:0.95rem;z-index:9999;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.2);max-width:90%;text-align:center;';
+      toast.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#1d1a16;color:white;padding:0.75rem 1.5rem;border-radius:8px;font-size:0.95rem;z-index:9999;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.2);max-width:90%;text-align:center;';
       document.body.appendChild(toast);
     }
     toast.textContent = msg;

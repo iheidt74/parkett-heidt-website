@@ -152,3 +152,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+// --- Sitewide quote actions on subpages (home has its own, the configurator needs none) ---
+document.addEventListener('DOMContentLoaded', () => {
+  const body = document.body;
+  if (body.classList.contains('home-v2') || document.querySelector('.konfig-wrapper')) return;
+  const phoneSvg = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+
+  const headerRow = document.querySelector('.site-header .nav-container');
+  if (headerRow && !headerRow.querySelector('.header-quote')) {
+    const cta = document.createElement('a');
+    cta.className = 'header-quote';
+    cta.href = '/konfigurator.html';
+    cta.textContent = 'Angebot anfordern';
+    headerRow.appendChild(cta);
+  }
+
+  const bar = document.createElement('div');
+  bar.className = 'site-bar';
+  bar.innerHTML = '<a class="site-bar__call" href="tel:+4917673553961">' + phoneSvg + 'Anrufen</a><a class="site-bar__quote" href="/konfigurator.html">Angebot anfordern</a>';
+  body.appendChild(bar);
+  body.classList.add('has-site-bar');
+});
