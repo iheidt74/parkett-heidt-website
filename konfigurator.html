@@ -403,11 +403,21 @@
         <!-- ===== SUCCESS SCREEN ===== -->
         <div class="konfig-step" data-step="success" style="display:none;">
           <div class="konfig-success">
-            <div class="success-icon"><i class="fas fa-check"></i></div>
-            <h2>Vielen Dank für Ihre Anfrage!</h2>
-            <p>Wir haben Ihre Daten erhalten und melden uns innerhalb von 24 Stunden bei Ihnen – versprochen.</p>
-            <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> Zurück zur Startseite</a>
+            <div class="success-icon"><i class="fas fa-paper-plane"></i></div>
+            <h2>Fast geschafft: Jetzt nur noch senden</h2>
+            <p id="sendHint">WhatsApp öffnet sich mit Ihrer fertigen Anfrage. Tippen Sie dort nur noch auf Senden.</p>
+            <div class="send-actions">
+              <a id="sendWhatsapp" class="btn btn-send btn-send-primary" href="https://wa.me/4917673553961" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Per WhatsApp senden</a>
+              <a id="sendMail" class="btn btn-send" href="mailto:support@parkett-heidt.de"><i class="fas fa-envelope"></i> Per E-Mail senden</a>
+              <a class="btn btn-send" href="tel:+4917673553961"><i class="fas fa-phone"></i> Lieber anrufen: 0176 73553961</a>
+            </div>
+            <details class="send-summary">
+              <summary>Ihre Anfrage ansehen</summary>
+              <pre id="sendSummary"></pre>
+            </details>
+            <a href="/" class="send-home">Zurück zur Startseite</a>
           </div>
+        </div>
         </div>
       </div>
     </main>
