@@ -58,3 +58,12 @@ document.addEventListener('DOMContentLoaded', () => {
     (active || options[0]).focus();
   });
 });
+
+// Hero video: no motion for people who asked for less, and none on data saver
+(function () {
+  var v = document.querySelector('.hv-hero__video');
+  if (!v) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var saver = navigator.connection && navigator.connection.saveData;
+  if (reduce || saver) { v.removeAttribute('autoplay'); v.pause(); v.preload = 'none'; }
+})();

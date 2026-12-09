@@ -166,3 +166,4 @@
   .home-v2 .site-footer { padding-bottom: 88px; }
 }
 @media (prefers-reduced-motion: reduce) { .hv-tile img { transition: none; } .hv-tile:hover img { transform: none; } }
+.hv-hero__video { display: block; background: var(--hv-soft, #f1ebe2); }
