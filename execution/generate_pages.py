@@ -13,6 +13,8 @@ import json
 import os
 import re
 
+import seo
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEISTUNGEN_DIR = os.path.join(ROOT, 'leistungen')
 DATA_FILE = os.path.join(ROOT, 'execution', 'page_data.json')
@@ -124,7 +126,7 @@ def service_main(href, page, pages):
       <section class="hv-wrap hv-hero sp-hero">
         <div class="hv-hero__text">
           <p class="sp-crumb"><a href="/">Startseite</a><span aria-hidden="true">/</span><a href="/leistungen.html">Leistungen</a><span aria-hidden="true">/</span><span>{page["title"]}</span></p>
-          <h1>{page["title"]}</h1>
+          <h1>{page["title"]} <span class="sp-h1-sub">in Haan und Umgebung</span></h1>
           <p class="hv-lead">{page["hero_desc"]}</p>
           <div class="hv-cta">
             <a class="hv-btn" href="/konfigurator.html?arbeiten={arbeiten}">Angebot anfordern</a>
@@ -137,7 +139,7 @@ def service_main(href, page, pages):
           </ul>
         </div>
         <div class="hv-hero__media">
-          <img class="hv-hero__photo" src="{page["image"]}" alt="{page["title"]}" width="640" height="640">
+          <img class="hv-hero__photo" src="{page["image"]}" alt="{page["title"]}" width="640" height="640" fetchpriority="high">
         </div>
       </section>
 
@@ -177,7 +179,13 @@ def service_main(href, page, pages):
         </div>
       </section>
 
-      <section class="hv-wrap hv-section">
+      <section class="hv-wrap hv-section sp-area">
+        <div class="hv-head"><div><p class="hv-eyebrow">Einsatzgebiet</p><h2>{page["title"]} in Haan und Umgebung</h2></div></div>
+        <p class="sp-area__text">Unser Betrieb sitzt in Haan. Von dort aus sind wir für Privat- und Gewerbekunden in der ganzen Region unterwegs, zum Beispiel in {", ".join(seo.AREA[1:9])} und {seo.AREA[9]}. Die Beratung bei Ihnen vor Ort ist kostenlos.</p>
+        <a class="hv-more" href="/kontakt.html">Kontakt und Anfahrt {ARROW}</a>
+      </section>
+
+      <section class="hv-wrap hv-section hv-section--flush">
         <div class="hv-head">
           <h2>Das könnte Sie auch interessieren</h2>
           <a class="hv-more" href="/leistungen.html">Alle Leistungen {ARROW}</a>
@@ -227,7 +235,6 @@ def sync_chrome(content, header, bar, with_bar=True):
     """Header, fonts, stylesheets, body class and phone bar as on the home page."""
     content = re.sub(r'<header class="site-header[^"]*">.*?</header>', lambda m: header, content, count=1, flags=re.S)
     content = re.sub(r'<body[^>]*>', '<body class="home-v2 sub">', content, count=1)
-    content = re.sub(r'family=Inter:wght@400;500;600&family=Outfit', 'family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Outfit', content)
     if '/subpage-styles.css' not in content:
         content = content.replace('</head>', '    <link rel="stylesheet" href="/subpage-styles.css">\n  </head>', 1)
     if '/home.css' not in content:
@@ -256,6 +263,7 @@ def main():
             print(f'  SKIP: {href} not found')
             continue
         content = replace_main(read(path), service_main(href, page, pages))
+        content = seo.set_head(content, *seo.service_meta(href, page))
         write(path, sync_chrome(content, header, bar))
         done += 1
 
@@ -264,8 +272,14 @@ def main():
         content = read(path)
         if name == 'leistungen.html':
             content = replace_main(content, overview_main(pages))
+        content = seo.set_head(content, *seo.top_meta(name, pages))
         write(path, sync_chrome(content, header, bar, with_bar=(name != 'konfigurator.html')))
         done += 1
+
+    write(os.path.join(ROOT, 'index.html'), seo.set_head(home, *seo.top_meta('index.html', pages)))
+    paths = ['index.html'] + [n for n in TOP_PAGES] + ['leistungen/' + h for h in pages]
+    write(os.path.join(ROOT, 'public', 'sitemap.xml'), seo.sitemap(paths))
+    write(os.path.join(ROOT, 'public', 'robots.txt'), seo.robots())
 
     print(f'Done: {done} pages updated.')
 
