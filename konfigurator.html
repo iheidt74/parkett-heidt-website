@@ -121,14 +121,14 @@
 
         <!-- Progress -->
         <div class="konfig-progress">
-          <div class="step-indicator">Schritt <span id="currentStep">1</span> von 6</div>
+          <div class="step-indicator" aria-live="polite">Schritt 1 von 5</div>
           <div class="progress-bar-track">
-            <div class="progress-bar-fill" style="width: 16.66%"></div>
+            <div class="progress-bar-fill" style="width: 20%"></div>
           </div>
         </div>
 
-        <!-- ===== STEP 1: Arbeitsart ===== -->
-        <div class="konfig-step active" data-step="1">
+        <!-- ===== SCHRITT: Arbeitsart ===== -->
+        <div class="konfig-step active" data-step="arbeiten">
           <p class="konfig-question">Welche Arbeiten sollen durchgeführt werden? <span class="required">(erforderlich)</span></p>
           <p class="konfig-hint">Mehrfachauswahl möglich</p>
           <div class="option-grid" data-field="arbeiten" data-multi="true">
@@ -154,7 +154,7 @@
             </div>
             <div class="option-card" data-value="sockelleisten">
               <i class="fas fa-ruler-horizontal"></i>
-              <span>Sockelleisten</span>
+              <span>Fußleisten</span>
             </div>
             <div class="option-card" data-value="reinigen">
               <i class="fas fa-broom"></i>
@@ -175,12 +175,12 @@
           </div>
           <div class="konfig-nav">
             <a href="/" class="btn btn-back"><i class="fas fa-home"></i> Startseite</a>
-            <button class="btn btn-next" id="next-1">Weiter <i class="fas fa-arrow-right"></i></button>
+            <button type="button" class="btn btn-next" data-nav="next">Weiter <i class="fas fa-arrow-right"></i></button>
           </div>
         </div>
 
-        <!-- ===== STEP 2: Bodenart + Fläche ===== -->
-        <div class="konfig-step" data-step="2">
+        <!-- ===== SCHRITT: Bodenart + Fläche ===== -->
+        <div class="konfig-step" data-step="boden">
           <p class="konfig-question">Wählen Sie Ihren Bodenbelag <span class="required">(erforderlich)</span></p>
           <p class="konfig-hint">Mehrfachauswahl möglich</p>
           <div class="option-grid" data-field="bodenart" data-multi="true">
@@ -215,26 +215,186 @@
           <p class="konfig-question">Flächenangabe</p>
           <div class="field-row">
             <div class="konfig-field">
-              <label>Gesamtfläche <span class="required">(erforderlich)</span></label>
+              <label for="flaeche">Gesamtfläche <span class="required" id="flaecheReq">(erforderlich)</span></label>
               <div class="input-with-unit">
                 <input type="number" id="flaeche" placeholder="z.B. 45" min="1">
                 <span class="unit">m²</span>
               </div>
             </div>
             <div class="konfig-field">
-              <label>Anzahl Räume</label>
+              <label for="raeume">Anzahl Räume</label>
               <input type="number" id="raeume" placeholder="z.B. 3" min="1">
             </div>
           </div>
 
+          <div id="fussleistenFrage" hidden>
+            <hr class="konfig-divider">
+            <p class="konfig-question">Sollen wir auch die Fußleisten machen?</p>
+            <p class="konfig-hint">Bei Ja folgen dazu ein paar kurze Fragen.</p>
+          <div class="option-grid binary" data-field="fussleistenDazu" data-multi="false">
+            <div class="option-card" data-value="ja">
+              <i class="fas fa-check"></i>
+              <span>Ja</span>
+            </div>
+            <div class="option-card" data-value="nein">
+              <i class="fas fa-times"></i>
+              <span>Nein</span>
+            </div>
+          </div>
+          </div>
+
           <div class="konfig-nav">
-            <button class="btn btn-back" id="back-2"><i class="fas fa-arrow-left"></i> Zurück</button>
-            <button class="btn btn-next" id="next-2">Weiter <i class="fas fa-arrow-right"></i></button>
+            <button type="button" class="btn btn-back" data-nav="back"><i class="fas fa-arrow-left"></i> Zurück</button>
+            <button type="button" class="btn btn-next" data-nav="next">Weiter <i class="fas fa-arrow-right"></i></button>
           </div>
         </div>
 
-        <!-- ===== STEP 3: Objekt & Lage ===== -->
-        <div class="konfig-step" data-step="3">
+        <!-- ===== SCHRITT: Fußleisten (nur wenn gewünscht) ===== -->
+        <div class="konfig-step" data-step="fussleisten">
+          <p class="konfig-question">Was soll mit den Fußleisten passieren? <span class="required">(erforderlich)</span></p>
+          <p class="konfig-hint">Mehrfachauswahl möglich</p>
+          <div class="option-grid" data-field="flArbeiten" data-multi="true">
+            <div class="option-card" data-value="neu">
+              <i class="fas fa-plus"></i>
+              <span>Neue Leisten anbringen</span>
+            </div>
+            <div class="option-card" data-value="entfernen">
+              <i class="fas fa-minus"></i>
+              <span>Alte Leisten entfernen</span>
+            </div>
+            <div class="option-card" data-value="wieder">
+              <i class="fas fa-undo"></i>
+              <span>Vorhandene wieder anbringen</span>
+            </div>
+            <div class="option-card" data-value="streichen">
+              <i class="fas fa-paint-brush"></i>
+              <span>Leisten lackieren</span>
+            </div>
+          </div>
+
+          <div data-when="neu" hidden>
+            <hr class="konfig-divider">
+            <p class="konfig-question">Wer besorgt die neuen Leisten? <span class="required">(erforderlich)</span></p>
+          <div class="option-grid binary" data-field="flLieferung" data-multi="false">
+            <div class="option-card" data-value="heidt">
+              <i class="fas fa-truck"></i>
+              <span>Parkett Heidt</span>
+            </div>
+            <div class="option-card" data-value="kunde">
+              <i class="fas fa-box-open"></i>
+              <span>Ich habe sie schon</span>
+            </div>
+          </div>
+          </div>
+
+          <div data-when="liefern" hidden>
+            <p class="konfig-question">Welches Material gefällt Ihnen?</p>
+          <div class="option-grid" data-field="flMaterial" data-multi="false">
+            <div class="option-card" data-value="weiss">
+              <i class="fas fa-square"></i>
+              <span>Weiß lackiert</span>
+            </div>
+            <div class="option-card" data-value="holz">
+              <i class="fas fa-tree"></i>
+              <span>Echtholz</span>
+            </div>
+            <div class="option-card" data-value="passend">
+              <i class="fas fa-layer-group"></i>
+              <span>Passend zum Boden</span>
+            </div>
+            <div class="option-card" data-value="offen">
+              <i class="fas fa-question"></i>
+              <span>Weiß ich noch nicht</span>
+            </div>
+          </div>
+            <p class="konfig-question">Welche Form?</p>
+          <div class="option-grid" data-field="flProfil" data-multi="false">
+            <div class="option-card" data-value="gerade">
+              <i class="fas fa-grip-lines"></i>
+              <span>Gerade, modern</span>
+            </div>
+            <div class="option-card" data-value="rund">
+              <i class="fas fa-circle-notch"></i>
+              <span>Oben abgerundet</span>
+            </div>
+            <div class="option-card" data-value="altbau">
+              <i class="fas fa-landmark"></i>
+              <span>Altbau-Profil</span>
+            </div>
+            <div class="option-card" data-value="offen">
+              <i class="fas fa-question"></i>
+              <span>Weiß ich noch nicht</span>
+            </div>
+          </div>
+            <div class="konfig-field">
+              <label for="flHoehe">Gewünschte Höhe</label>
+              <select id="flHoehe">
+                <option value="">Weiß ich noch nicht</option>
+                <option>bis 6 cm</option>
+                <option>6 bis 8 cm</option>
+                <option>8 bis 10 cm</option>
+                <option>über 10 cm</option>
+              </select>
+            </div>
+          </div>
+
+          <div data-when="entfernen" hidden>
+            <hr class="konfig-divider">
+            <p class="konfig-question">Wie sind die alten Leisten befestigt?</p>
+          <div class="option-grid" data-field="flBefestigung" data-multi="false">
+            <div class="option-card" data-value="geschraubt">
+              <i class="fas fa-screwdriver"></i>
+              <span>Geschraubt oder genagelt</span>
+            </div>
+            <div class="option-card" data-value="geklebt">
+              <i class="fas fa-tint"></i>
+              <span>Geklebt</span>
+            </div>
+            <div class="option-card" data-value="offen">
+              <i class="fas fa-question"></i>
+              <span>Weiß ich nicht</span>
+            </div>
+          </div>
+            <p class="konfig-question">Sollen wir die alten Leisten entsorgen?</p>
+          <div class="option-grid binary" data-field="flEntsorgung" data-multi="false">
+            <div class="option-card" data-value="ja">
+              <i class="fas fa-check"></i>
+              <span>Ja</span>
+            </div>
+            <div class="option-card" data-value="nein">
+              <i class="fas fa-times"></i>
+              <span>Nein</span>
+            </div>
+          </div>
+          </div>
+
+          <hr class="konfig-divider">
+          <p class="konfig-question">Wie viele Meter ungefähr? <span class="required">(erforderlich)</span></p>
+          <p class="konfig-hint">Alle Wände zusammenzählen, Türen abziehen.</p>
+          <div class="field-row">
+            <div class="konfig-field">
+              <label for="flMeter">Länge der Leisten</label>
+              <div class="input-with-unit">
+                <input type="number" id="flMeter" placeholder="z.B. 40" min="1" inputmode="numeric">
+                <span class="unit">m</span>
+              </div>
+            </div>
+            <div class="konfig-field" id="flRaeumeFeld" hidden>
+              <label for="flRaeume">Anzahl Räume</label>
+              <input type="number" id="flRaeume" placeholder="z.B. 3" min="1" inputmode="numeric">
+            </div>
+          </div>
+          <button type="button" class="konfig-estimate" id="flSchaetzung" hidden></button>
+          <label class="konfig-check"><input type="checkbox" id="flUnbekannt"> Weiß ich nicht, bitte vor Ort messen</label>
+
+          <div class="konfig-nav">
+            <button type="button" class="btn btn-back" data-nav="back"><i class="fas fa-arrow-left"></i> Zurück</button>
+            <button type="button" class="btn btn-next" data-nav="next">Weiter <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+
+        <!-- ===== SCHRITT: Objekt & Lage ===== -->
+        <div class="konfig-step" data-step="objekt">
           <p class="konfig-question">Wo soll gearbeitet werden? <span class="required">(erforderlich)</span></p>
           <div class="option-grid" data-field="objekttyp" data-multi="false">
             <div class="option-card" data-value="einfamilienhaus">
@@ -263,7 +423,7 @@
 
           <div class="field-row">
             <div class="konfig-field">
-              <label>Welche Etage? <span class="required">(erforderlich)</span></label>
+              <label for="etage">Welche Etage? <span class="required">(erforderlich)</span></label>
               <select id="etage">
                 <option value="">Bitte auswählen</option>
                 <option value="eg">Erdgeschoss</option>
@@ -276,7 +436,7 @@
                 <option value="dachgeschoss">Dachgeschoss</option>
               </select>
             </div>
-            <div class="konfig-field">
+            <div class="konfig-field" id="aufzugFeld" hidden>
               <label>Aufzug vorhanden?</label>
               <div class="option-grid binary" data-field="aufzug" data-multi="false">
                 <div class="option-card yes" data-value="ja">
@@ -292,39 +452,13 @@
           </div>
 
           <div class="konfig-nav">
-            <button class="btn btn-back" id="back-3"><i class="fas fa-arrow-left"></i> Zurück</button>
-            <button class="btn btn-next" id="next-3">Weiter <i class="fas fa-arrow-right"></i></button>
+            <button type="button" class="btn btn-back" data-nav="back"><i class="fas fa-arrow-left"></i> Zurück</button>
+            <button type="button" class="btn btn-next" data-nav="next">Weiter <i class="fas fa-arrow-right"></i></button>
           </div>
         </div>
 
-        <!-- ===== STEP 4: Fotos ===== -->
-        <div class="konfig-step" data-step="4">
-          <p class="konfig-question">Laden Sie Fotos oder Dokumente hoch</p>
-          <p class="konfig-hint">Ihre Angaben helfen uns, genauere Angebote zu erstellen.</p>
-
-          <div class="upload-zone" id="uploadZone">
-            <i class="fas fa-cloud-upload-alt"></i>
-            <p>Dateien hierher ziehen</p>
-            <p>oder</p>
-            <span class="upload-btn">Dateien auswählen</span>
-            <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.gif,.pdf" style="display:none;">
-          </div>
-          <p class="upload-hint">Akzeptiert: jpg, png, gif, pdf · Max. 25 MB · Max. 8 Dateien</p>
-          <ul class="file-list" id="fileList"></ul>
-
-          <div class="whatsapp-hint">
-            <i class="fab fa-whatsapp"></i>
-            <span>Videos können Sie uns auch per <strong>WhatsApp</strong> an <a href="https://wa.me/4917673553961" style="color: #25d366; text-decoration: underline;">0176 73553961</a> senden!</span>
-          </div>
-
-          <div class="konfig-nav">
-            <button class="btn btn-back" id="back-4"><i class="fas fa-arrow-left"></i> Zurück</button>
-            <button class="btn btn-next" id="next-4">Weiter <i class="fas fa-arrow-right"></i></button>
-          </div>
-        </div>
-
-        <!-- ===== STEP 5: Zeitrahmen ===== -->
-        <div class="konfig-step" data-step="5">
+        <!-- ===== SCHRITT: Zeitrahmen ===== -->
+        <div class="konfig-step" data-step="termin">
           <p class="konfig-question">Wann sollen die Arbeiten durchgeführt werden? <span class="required">(erforderlich)</span></p>
           <div class="option-grid compact" data-field="zeitrahmen" data-multi="false">
             <div class="option-card" data-value="asap">
@@ -353,14 +487,28 @@
             </div>
           </div>
 
+          <hr class="konfig-divider">
+          <p class="konfig-question">Haben Sie Fotos für uns?</p>
+          <p class="konfig-hint">Mit Fotos können wir genauer schätzen. Sie hängen sie am Ende selbst in WhatsApp oder an die E-Mail an.</p>
+          <div class="option-grid binary" data-field="fotos" data-multi="false">
+            <div class="option-card" data-value="ja">
+              <i class="fas fa-camera"></i>
+              <span>Ja, schicke ich mit</span>
+            </div>
+            <div class="option-card" data-value="nein">
+              <i class="fas fa-times"></i>
+              <span>Nein</span>
+            </div>
+          </div>
+
           <div class="konfig-nav">
-            <button class="btn btn-back" id="back-5"><i class="fas fa-arrow-left"></i> Zurück</button>
-            <button class="btn btn-next" id="next-5">Weiter <i class="fas fa-arrow-right"></i></button>
+            <button type="button" class="btn btn-back" data-nav="back"><i class="fas fa-arrow-left"></i> Zurück</button>
+            <button type="button" class="btn btn-next" data-nav="next">Weiter <i class="fas fa-arrow-right"></i></button>
           </div>
         </div>
 
-        <!-- ===== STEP 6: Kontaktdaten ===== -->
-        <div class="konfig-step" data-step="6">
+        <!-- ===== SCHRITT: Kontaktdaten ===== -->
+        <div class="konfig-step" data-step="kontakt">
           <p class="konfig-question">Ihre Kontaktdaten</p>
 
           <!-- Privat / Firma -->
@@ -370,29 +518,29 @@
           </div>
 
           <div class="konfig-field" id="firmaField" style="display:none;">
-            <label>Firmenname</label>
+            <label for="firmenname">Firmenname</label>
             <input type="text" id="firmenname" placeholder="Ihre Firma">
           </div>
 
           <div class="field-row">
             <div class="konfig-field">
-              <label>Vorname <span class="required">(erforderlich)</span></label>
-              <input type="text" id="vorname" placeholder="Vorname" required>
+              <label for="vorname">Vorname <span class="required">(erforderlich)</span></label>
+              <input type="text" id="vorname" autocomplete="given-name" placeholder="Vorname" required>
             </div>
             <div class="konfig-field">
-              <label>Nachname <span class="required">(erforderlich)</span></label>
-              <input type="text" id="nachname" placeholder="Nachname" required>
+              <label for="nachname">Nachname <span class="required">(erforderlich)</span></label>
+              <input type="text" id="nachname" autocomplete="family-name" placeholder="Nachname" required>
             </div>
           </div>
 
           <div class="field-row">
             <div class="konfig-field">
-              <label>Telefon <span class="required">(erforderlich)</span></label>
-              <input type="tel" id="telefon" placeholder="Mobilnummer bevorzugt" required>
+              <label for="telefon">Telefon <span class="required">(erforderlich)</span></label>
+              <input type="tel" id="telefon" autocomplete="tel" placeholder="Mobilnummer bevorzugt" required>
             </div>
             <div class="konfig-field">
-              <label>E-Mail</label>
-              <input type="email" id="email" placeholder="ihre@email.de">
+              <label for="email">E-Mail</label>
+              <input type="email" id="email" autocomplete="email" placeholder="ihre@email.de">
             </div>
           </div>
 
@@ -400,31 +548,27 @@
           <p class="konfig-question" style="font-size: 1rem;">Baustellenadresse</p>
 
           <div class="konfig-field">
-            <label>Straße & Hausnummer</label>
-            <input type="text" id="strasse" placeholder="Musterstraße 12">
+            <label for="strasse">Straße & Hausnummer</label>
+            <input type="text" id="strasse" autocomplete="street-address" placeholder="Musterstraße 12">
           </div>
           <div class="field-row">
             <div class="konfig-field">
-              <label>PLZ</label>
-              <input type="text" id="plz" placeholder="42781" maxlength="5">
+              <label for="plz">PLZ</label>
+              <input type="text" id="plz" autocomplete="postal-code" placeholder="42781" maxlength="5">
             </div>
             <div class="konfig-field">
-              <label>Ort</label>
-              <input type="text" id="ort" placeholder="Haan">
+              <label for="ort">Ort</label>
+              <input type="text" id="ort" autocomplete="address-level2" placeholder="Haan">
             </div>
           </div>
 
           <hr class="konfig-divider">
-          <p class="konfig-question" style="font-size: 1rem;">Bevorzugter Kommunikationskanal</p>
+          <p class="konfig-question" style="font-size: 1rem;">Wie möchten Sie die Anfrage senden?</p>
 
           <div class="channel-grid" data-field="kanal">
             <div class="channel-card selected" data-value="whatsapp">
               <i class="fab fa-whatsapp" style="color: #25d366;"></i>
               <span>WhatsApp</span>
-            </div>
-            <div class="channel-card" data-value="telegram">
-              <i class="fab fa-telegram" style="color: #0088cc;"></i>
-              <span>Telegram</span>
             </div>
             <div class="channel-card" data-value="email">
               <i class="fas fa-envelope" style="color: var(--color-primary);"></i>
@@ -433,7 +577,7 @@
           </div>
 
           <div class="konfig-field">
-            <label>Gibt es noch etwas, das Sie uns mitteilen möchten?</label>
+            <label for="nachricht">Gibt es noch etwas, das Sie uns mitteilen möchten?</label>
             <textarea id="nachricht" rows="3" placeholder="z.B. Räume sind möbliert, Boden soll eingefärbt werden, besondere Anforderungen..."></textarea>
           </div>
 
@@ -443,8 +587,8 @@
           </div>
 
           <div class="konfig-nav">
-            <button class="btn btn-back" id="back-6"><i class="fas fa-arrow-left"></i> Zurück</button>
-            <button class="btn btn-submit" id="submitBtn"><i class="fas fa-paper-plane"></i> Abschicken</button>
+            <button type="button" class="btn btn-back" data-nav="back"><i class="fas fa-arrow-left"></i> Zurück</button>
+            <button type="button" class="btn btn-submit" id="submitBtn"><i class="fas fa-paper-plane"></i> Anfrage fertigstellen</button>
           </div>
         </div>
 

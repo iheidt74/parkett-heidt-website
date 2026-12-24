@@ -1,337 +1,278 @@
 /**
  * Konfigurator – Parkett Heidt
- * Step navigation, option selection, file upload, validation, form submission
+ * Schritte und Folgefragen richten sich nach den gewählten Arbeiten.
+ * Am Ende öffnet sich die fertige Anfrage in WhatsApp oder im E-Mail-Programm.
  */
 import './konfigurator.css';
 document.addEventListener('DOMContentLoaded', function() {
   'use strict';
 
-  const state = {
-    currentStep: 1,
-    totalSteps: 6,
-    data: {
-      arbeiten: [],
-      bodenart: [],
-      flaeche: '',
-      raeume: '',
-      objekttyp: '',
-      etage: '',
-      aufzug: '',
-      files: [],
-      zeitrahmen: '',
-      kundentyp: 'privat',
-      firmenname: '',
-      vorname: '',
-      nachname: '',
-      telefon: '',
-      email: '',
-      strasse: '',
-      plz: '',
-      ort: '',
-      kanal: 'whatsapp',
-      nachricht: '',
-      dsgvo: false
+  const $ = (id) => document.getElementById(id);
+  const value = (id) => $(id).value.trim();
+  const data = { kundentyp: 'privat', kanal: 'whatsapp' };
+  let current = 'arbeiten';
+
+  const has = (field, option) => (data[field] || []).includes(option);
+
+  // --- Welche Fragen sind gerade nötig? ---
+  const nurFussleisten = () => has('arbeiten', 'sockelleisten') && data.arbeiten.length === 1;
+  const fussleistenAnbieten = () => !has('arbeiten', 'sockelleisten') && (has('arbeiten', 'verlegen') || has('arbeiten', 'schleifen'));
+  const mitFussleisten = () => has('arbeiten', 'sockelleisten') || (fussleistenAnbieten() && data.fussleistenDazu === 'ja');
+  const flaecheFreiwillig = () => (data.arbeiten || []).every(a => ['treppe', 'beratung', 'sockelleisten'].includes(a));
+  const leistenLiefern = () => has('flArbeiten', 'neu') && data.flLieferung === 'heidt';
+  const aufzugFragen = () => !['', 'eg', 'keller'].includes(value('etage')) && data.objekttyp !== 'einfamilienhaus';
+
+  function steps() {
+    return [
+      'arbeiten',
+      !nurFussleisten() && 'boden',
+      mitFussleisten() && 'fussleisten',
+      'objekt',
+      'termin',
+      'kontakt'
+    ].filter(Boolean);
+  }
+
+  // Grobe Schätzung: quadratische Räume plus 10 %, je Raum eine Tür abgezogen
+  function geschaetzteMeter() {
+    const flaeche = Number(value('flaeche'));
+    if (nurFussleisten() || !(flaeche > 0)) return 0;
+    const raeume = Math.max(1, Number(value('raeume')) || 1);
+    return Math.max(1, Math.round(4 * Math.sqrt(flaeche * raeume) * 1.1 - 0.9 * raeume));
+  }
+
+  function refresh() {
+    $('fussleistenFrage').hidden = !fussleistenAnbieten();
+    $('flaecheReq').hidden = flaecheFreiwillig();
+    const sichtbar = {
+      neu: has('flArbeiten', 'neu'),
+      liefern: leistenLiefern(),
+      entfernen: has('flArbeiten', 'entfernen')
+    };
+    document.querySelectorAll('[data-when]').forEach(el => { el.hidden = !sichtbar[el.dataset.when]; });
+    $('flRaeumeFeld').hidden = !nurFussleisten();
+    $('flMeter').disabled = $('flUnbekannt').checked;
+    const meter = geschaetzteMeter();
+    $('flSchaetzung').hidden = !meter || $('flUnbekannt').checked;
+    $('flSchaetzung').textContent = `Grobe Schätzung aus Ihrer Fläche übernehmen: ca. ${meter} m`;
+    $('aufzugFeld').hidden = !aufzugFragen();
+
+    const list = steps();
+    const position = list.indexOf(current) + 1;
+    if (position > 0) {
+      document.querySelector('.step-indicator').textContent = `Schritt ${position} von ${list.length}`;
+      document.querySelector('.progress-bar-fill').style.width = (position / list.length) * 100 + '%';
     }
-  };
+  }
 
-  // --- Option Card Selection ---
-  document.querySelectorAll('.option-grid').forEach(grid => {
-    const isMulti = grid.dataset.multi === 'true';
-    const field = grid.dataset.field;
-
-    grid.querySelectorAll('.option-card').forEach(card => {
-      card.addEventListener('click', () => {
-        if (isMulti) {
-          card.classList.toggle('selected');
-          const selected = [...grid.querySelectorAll('.option-card.selected')].map(c => c.dataset.value);
-          state.data[field] = selected;
-        } else {
-          grid.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
-          card.classList.add('selected');
-          state.data[field] = card.dataset.value;
-        }
-      });
+  // --- Auswahlkarten, auch per Tastatur bedienbar ---
+  function makeButton(card, onSelect) {
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    card.setAttribute('aria-pressed', String(card.classList.contains('selected')));
+    card.addEventListener('click', onSelect);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); }
     });
+  }
+
+  function mark(cards, isSelected) {
+    cards.forEach(c => {
+      c.classList.toggle('selected', isSelected(c));
+      c.setAttribute('aria-pressed', String(isSelected(c)));
+    });
+  }
+
+  document.querySelectorAll('.option-grid, .channel-grid').forEach(grid => {
+    const field = grid.dataset.field;
+    const cards = [...grid.querySelectorAll('.option-card, .channel-card')];
+    cards.forEach(card => makeButton(card, () => {
+      if (grid.dataset.multi === 'true') {
+        const old = data[field] || [];
+        data[field] = old.includes(card.dataset.value) ? old.filter(v => v !== card.dataset.value) : [...old, card.dataset.value];
+        mark(cards, c => data[field].includes(c.dataset.value));
+      } else {
+        data[field] = card.dataset.value;
+        mark(cards, c => c === card);
+      }
+      refresh();
+    }));
   });
 
   // --- Vorauswahl aus der Adresse, z.B. ?arbeiten=schleifen&flaeche=40 (bleibt änderbar) ---
   const params = new URLSearchParams(window.location.search);
-  const arbeitenGrid = document.querySelector('.option-grid[data-field="arbeiten"]');
-  if (arbeitenGrid) {
-    (params.get('arbeiten') || '').split(',').forEach(value => {
-      const card = [...arbeitenGrid.querySelectorAll('.option-card')].find(c => c.dataset.value === value);
-      if (card && !card.classList.contains('selected')) {
-        card.classList.add('selected');
-        state.data.arbeiten.push(value);
-      }
-    });
-  }
+  const arbeitenCards = [...document.querySelectorAll('.option-grid[data-field="arbeiten"] .option-card')];
+  const wanted = (params.get('arbeiten') || '').split(',');
+  data.arbeiten = arbeitenCards.map(c => c.dataset.value).filter(v => wanted.includes(v));
+  mark(arbeitenCards, c => data.arbeiten.includes(c.dataset.value));
   const flaecheParam = parseInt(params.get('flaeche'), 10);
-  const flaecheInput = document.getElementById('flaeche');
-  if (flaecheInput && flaecheParam > 0 && flaecheParam <= 10000) {
-    flaecheInput.value = String(flaecheParam);
-  }
+  if (flaecheParam > 0 && flaecheParam <= 10000) $('flaeche').value = String(flaecheParam);
 
-  // --- Channel Selection ---
-  document.querySelectorAll('.channel-grid .channel-card').forEach(card => {
-    card.addEventListener('click', () => {
-      document.querySelectorAll('.channel-card').forEach(c => c.classList.remove('selected'));
-      card.classList.add('selected');
-      state.data.kanal = card.dataset.value;
-    });
-  });
+  // --- Privat / Firma ---
+  const typButtons = [...document.querySelectorAll('.toggle-group button')];
+  typButtons.forEach(btn => btn.addEventListener('click', () => {
+    typButtons.forEach(b => b.classList.toggle('active', b === btn));
+    data.kundentyp = btn.dataset.value;
+    $('firmaField').style.display = data.kundentyp === 'firma' ? 'block' : 'none';
+  }));
 
-  // --- Privat / Firma Toggle ---
-  document.querySelectorAll('.toggle-group button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.toggle-group button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.data.kundentyp = btn.dataset.value;
-      document.getElementById('firmaField').style.display = btn.dataset.value === 'firma' ? 'block' : 'none';
-    });
-  });
+  ['flaeche', 'raeume', 'etage', 'flUnbekannt'].forEach(id => $(id).addEventListener('input', refresh));
+  $('flSchaetzung').addEventListener('click', () => { $('flMeter').value = geschaetzteMeter(); });
 
-  // --- Step Navigation ---
-  function goToStep(step) {
+  // --- Schritte ---
+  function show(step) {
     document.querySelectorAll('.konfig-step').forEach(el => {
-      el.classList.remove('active');
-      el.style.display = 'none';
+      const active = el.dataset.step === step;
+      el.classList.toggle('active', active);
+      el.style.display = active ? 'block' : 'none';
     });
-
-    const target = document.querySelector(`.konfig-step[data-step="${step}"]`);
-    if (target) {
-      target.style.display = 'block';
-      // Trigger animation
-      target.classList.remove('active');
-      void target.offsetWidth; // reflow
-      target.classList.add('active');
-    }
-
-    state.currentStep = step;
-    document.getElementById('currentStep').textContent = step;
-
-    // Update progress bar
-    const pct = (step / state.totalSteps) * 100;
-    document.querySelector('.progress-bar-fill').style.width = pct + '%';
-
-    // Scroll to top of wizard
+    current = step;
+    refresh();
     document.querySelector('.konfig-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // Bind all next/back buttons
-  for (let i = 1; i <= 6; i++) {
-    const nextBtn = document.getElementById(`next-${i}`);
-    const backBtn = document.getElementById(`back-${i}`);
-    if (nextBtn) nextBtn.addEventListener('click', () => { if (validateStep(i)) goToStep(i + 1); });
-    if (backBtn) backBtn.addEventListener('click', () => goToStep(i - 1));
+  document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => {
+    const forward = btn.dataset.nav === 'next';
+    if (forward && !validate(current)) return;
+    const list = steps();
+    show(list[list.indexOf(current) + (forward ? 1 : -1)]);
+  }));
+
+  // --- Prüfung ---
+  function fail(message, id) {
+    showToast(message);
+    if (id) $(id).focus();
+    return false;
   }
 
-  // --- Validation ---
-  function validateStep(step) {
-    switch(step) {
-      case 1:
-        if (state.data.arbeiten.length === 0) {
-          showToast('Bitte wählen Sie mindestens eine Arbeitsart.');
-          return false;
-        }
-        return true;
-      case 2:
-        if (state.data.bodenart.length === 0) {
-          showToast('Bitte wählen Sie mindestens einen Bodenbelag.');
-          return false;
-        }
-        state.data.flaeche = document.getElementById('flaeche').value;
-        state.data.raeume = document.getElementById('raeume').value;
-        if (!state.data.flaeche) {
-          showToast('Bitte geben Sie die Gesamtfläche an.');
-          document.getElementById('flaeche').focus();
-          return false;
-        }
-        return true;
-      case 3:
-        if (!state.data.objekttyp) {
-          showToast('Bitte wählen Sie den Objekttyp.');
-          return false;
-        }
-        state.data.etage = document.getElementById('etage').value;
-        if (!state.data.etage) {
-          showToast('Bitte wählen Sie die Etage.');
-          return false;
-        }
-        return true;
-      case 4:
-        // Files are optional
-        return true;
-      case 5:
-        if (!state.data.zeitrahmen) {
-          showToast('Bitte wählen Sie einen Zeitrahmen.');
-          return false;
-        }
-        return true;
-      default:
-        return true;
+  function validate(step) {
+    switch (step) {
+      case 'arbeiten':
+        return data.arbeiten.length > 0 || fail('Bitte wählen Sie mindestens eine Arbeitsart.');
+      case 'boden':
+        if (flaecheFreiwillig()) return true;
+        if (!(data.bodenart || []).length) return fail('Bitte wählen Sie mindestens einen Bodenbelag.');
+        return Number(value('flaeche')) > 0 || fail('Bitte geben Sie die Gesamtfläche an.', 'flaeche');
+      case 'fussleisten':
+        if (!(data.flArbeiten || []).length) return fail('Bitte wählen Sie, was mit den Fußleisten passieren soll.');
+        if (has('flArbeiten', 'neu') && !data.flLieferung) return fail('Bitte wählen Sie, wer die neuen Leisten besorgt.');
+        return $('flUnbekannt').checked || Number(value('flMeter')) > 0 || fail('Bitte geben Sie die Meter an oder wählen Sie „Weiß ich nicht“.', 'flMeter');
+      case 'objekt':
+        if (!data.objekttyp) return fail('Bitte wählen Sie den Objekttyp.');
+        return value('etage') !== '' || fail('Bitte wählen Sie die Etage.', 'etage');
+      case 'termin':
+        return Boolean(data.zeitrahmen) || fail('Bitte wählen Sie einen Zeitrahmen.');
+      case 'kontakt':
+        if (!value('vorname')) return fail('Bitte geben Sie Ihren Vornamen ein.', 'vorname');
+        if (!value('nachname')) return fail('Bitte geben Sie Ihren Nachnamen ein.', 'nachname');
+        if (!value('telefon')) return fail('Bitte geben Sie Ihre Telefonnummer ein.', 'telefon');
+        return $('dsgvo').checked || fail('Bitte stimmen Sie der Datenschutzerklärung zu.', 'dsgvo');
     }
+    return true;
   }
 
-  // --- Toast Notification ---
+  let toastTimer;
   function showToast(msg) {
-    let toast = document.getElementById('konfig-toast');
+    let toast = $('konfig-toast');
     if (!toast) {
       toast = document.createElement('div');
       toast.id = 'konfig-toast';
-      toast.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#333333;color:white;padding:0.75rem 1.5rem;border-radius:8px;font-size:0.95rem;z-index:9999;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.2);max-width:90%;text-align:center;';
+      toast.setAttribute('role', 'alert');
+      toast.style.cssText = 'position:fixed;bottom:6rem;left:50%;transform:translateX(-50%);background:#333333;color:white;padding:0.75rem 1.5rem;border-radius:8px;font-size:0.95rem;z-index:9999;opacity:0;transition:opacity 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.2);width:max-content;max-width:90%;text-align:center;pointer-events:none;';
       document.body.appendChild(toast);
     }
     toast.textContent = msg;
     toast.style.opacity = '1';
-    setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 3500);
   }
 
-  // --- File Upload ---
-  const uploadZone = document.getElementById('uploadZone');
-  const fileInput = document.getElementById('fileInput');
-  const fileList = document.getElementById('fileList');
-  const MAX_FILES = 8;
-  const MAX_SIZE = 25 * 1024 * 1024; // 25 MB
-
-  if (uploadZone && fileInput) {
-    uploadZone.addEventListener('click', () => fileInput.click());
-    uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
-    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
-    uploadZone.addEventListener('drop', e => {
-      e.preventDefault();
-      uploadZone.classList.remove('dragover');
-      handleFiles(e.dataTransfer.files);
-    });
-    fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+  // --- Anfrage als Text ---
+  // Beschriftungen wie auf den Karten, nur Antworten auf Fragen, die auch gestellt wurden
+  function label(field) {
+    const chosen = [].concat(data[field] || []);
+    return [...document.querySelectorAll(`[data-field="${field}"] [data-value]`)]
+      .filter(c => chosen.includes(c.dataset.value))
+      .map(c => c.textContent.trim()).join(', ');
   }
 
-  function handleFiles(files) {
-    for (const file of files) {
-      if (state.data.files.length >= MAX_FILES) {
-        showToast(`Maximal ${MAX_FILES} Dateien erlaubt.`);
-        break;
-      }
-      if (file.size > MAX_SIZE) {
-        showToast(`"${file.name}" ist zu groß (max. 25 MB).`);
-        continue;
-      }
-      state.data.files.push(file);
-    }
-    renderFileList();
+  function section(title, rows) {
+    const lines = rows.filter(row => row && row[1]).map(([name, text]) => `${name}: ${text}`);
+    return lines.length ? [title.toUpperCase(), ...lines, ''] : [];
   }
 
-  function renderFileList() {
-    fileList.innerHTML = '';
-    state.data.files.forEach((file, idx) => {
-      const li = document.createElement('li');
-      const sizeKB = (file.size / 1024).toFixed(0);
-      li.innerHTML = `<span><i class="fas fa-file"></i> ${file.name} <small>(${sizeKB} KB)</small></span>
-        <button class="file-remove" data-idx="${idx}"><i class="fas fa-times"></i></button>`;
-      fileList.appendChild(li);
-    });
-    fileList.querySelectorAll('.file-remove').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.data.files.splice(parseInt(btn.dataset.idx), 1);
-        renderFileList();
-      });
-    });
+  function buildText() {
+    const mitBoden = steps().includes('boden');
+    const neu = has('flArbeiten', 'neu');
+    const weg = has('flArbeiten', 'entfernen');
+    const einheit = (id, unit) => value(id) && `${value(id)} ${unit}`.trim();
+    return [
+      'Anfrage über parkettheidt.de', '',
+      ...section('Auftrag', [
+        ['Arbeiten', label('arbeiten')],
+        mitBoden && ['Boden', label('bodenart')],
+        mitBoden && ['Fläche', einheit('flaeche', 'm²')],
+        mitBoden && ['Räume', value('raeume')]
+      ]),
+      ...(mitFussleisten() ? section('Fußleisten', [
+        ['Gewünscht', label('flArbeiten')],
+        ['Länge', $('flUnbekannt').checked ? 'bitte vor Ort messen' : einheit('flMeter', 'm')],
+        nurFussleisten() && ['Räume', value('flRaeume')],
+        neu && ['Neue Leisten besorgt', data.flLieferung === 'heidt' ? 'Parkett Heidt' : 'Kunde hat sie schon'],
+        leistenLiefern() && ['Material', label('flMaterial')],
+        leistenLiefern() && ['Form', label('flProfil')],
+        leistenLiefern() && ['Höhe', value('flHoehe') || 'noch offen'],
+        weg && ['Alte Leisten befestigt', label('flBefestigung')],
+        weg && ['Alte Leisten entsorgen', label('flEntsorgung')]
+      ]) : []),
+      ...section('Objekt', [
+        ['Art', label('objekttyp')],
+        ['Etage', $('etage').selectedOptions[0].textContent],
+        aufzugFragen() && ['Aufzug', label('aufzug')],
+        ['Zeitraum', label('zeitrahmen')],
+        data.fotos === 'ja' && ['Fotos', 'schicke ich mit']
+      ]),
+      ...section('Kontakt', [
+        data.kundentyp === 'firma' && ['Firma', value('firmenname')],
+        ['Name', `${value('vorname')} ${value('nachname')}`],
+        ['Telefon', value('telefon')],
+        ['E-Mail', value('email')],
+        ['Adresse', [value('strasse'), `${value('plz')} ${value('ort')}`.trim()].filter(Boolean).join(', ')],
+        ['Nachricht', value('nachricht')]
+      ])
+    ].join('\n').trim();
   }
 
-  // --- Submit ---
-  const submitBtn = document.getElementById('submitBtn');
-  if (submitBtn) {
-    submitBtn.addEventListener('click', () => {
-      // Collect remaining fields
-      state.data.firmenname = document.getElementById('firmenname').value;
-      state.data.vorname = document.getElementById('vorname').value;
-      state.data.nachname = document.getElementById('nachname').value;
-      state.data.telefon = document.getElementById('telefon').value;
-      state.data.email = document.getElementById('email').value;
-      state.data.strasse = document.getElementById('strasse').value;
-      state.data.plz = document.getElementById('plz').value;
-      state.data.ort = document.getElementById('ort').value;
-      state.data.nachricht = document.getElementById('nachricht').value;
-      state.data.dsgvo = document.getElementById('dsgvo').checked;
+  // --- Abschluss: WhatsApp oder E-Mail mit fertigem Text öffnen ---
+  $('submitBtn').addEventListener('click', () => {
+    if (!validate('kontakt')) return;
+    const text = buildText();
+    const viaWhatsapp = data.kanal === 'whatsapp';
+    const whatsappLink = `https://wa.me/4917673553961?text=${encodeURIComponent(text)}`;
+    const mailtoLink = `mailto:support@parkett-heidt.de?subject=${encodeURIComponent('Anfrage über Konfigurator – Parkett Heidt')}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`;
 
-      // Validate
-      if (!state.data.vorname || !state.data.nachname) {
-        showToast('Bitte geben Sie Ihren Namen ein.');
-        return;
-      }
-      if (!state.data.telefon) {
-        showToast('Bitte geben Sie Ihre Telefonnummer ein.');
-        return;
-      }
-      if (!state.data.dsgvo) {
-        showToast('Bitte stimmen Sie der Datenschutzerklärung zu.');
-        return;
-      }
+    const sendWhatsapp = $('sendWhatsapp');
+    const sendMail = $('sendMail');
+    sendWhatsapp.href = whatsappLink;
+    sendMail.href = mailtoLink;
+    const [first, second] = viaWhatsapp ? [sendWhatsapp, sendMail] : [sendMail, sendWhatsapp];
+    first.classList.add('btn-send-primary');
+    second.classList.remove('btn-send-primary');
+    first.parentNode.insertBefore(first, second);
+    $('sendHint').textContent = (viaWhatsapp
+      ? 'WhatsApp öffnet sich mit Ihrer fertigen Anfrage. Tippen Sie dort nur noch auf Senden.'
+      : 'Ihr E-Mail-Programm öffnet sich mit Ihrer fertigen Anfrage. Klicken Sie dort nur noch auf Senden.')
+      + (data.fotos === 'ja' ? ' Hängen Sie Ihre Fotos bitte dort an.' : '');
+    $('sendSummary').textContent = text;
 
-      // Anfrage als Text aufbauen und über den gewählten Kanal senden.
-      // WhatsApp öffnet den Chat mit Parkett Heidt, die Nachricht ist bereits ausgefüllt.
-      const text = buildEmailBody();
-      const subject = encodeURIComponent('Anfrage über Konfigurator – Parkett Heidt');
-      const mailtoLink = `mailto:support@parkett-heidt.de?subject=${subject}&body=${encodeURIComponent(text)}`;
-      const whatsappLink = `https://wa.me/4917673553961?text=${encodeURIComponent(text)}`;
-      const viaWhatsapp = state.data.kanal === 'whatsapp';
+    show('success');
+    document.querySelector('.progress-bar-fill').style.width = '100%';
+    document.querySelector('.step-indicator').textContent = 'Letzter Schritt: Anfrage senden';
 
-      // Show success
-      document.querySelectorAll('.konfig-step').forEach(el => { el.classList.remove('active'); el.style.display = 'none'; });
-      const successStep = document.querySelector('.konfig-step[data-step="success"]');
-      successStep.style.display = 'block';
-      successStep.classList.add('active');
-      const sendWhatsapp = document.getElementById('sendWhatsapp');
-      const sendMail = document.getElementById('sendMail');
-      sendWhatsapp.href = whatsappLink;
-      sendMail.href = mailtoLink;
-      const first = viaWhatsapp ? sendWhatsapp : sendMail;
-      const second = viaWhatsapp ? sendMail : sendWhatsapp;
-      first.classList.add('btn-send-primary');
-      second.classList.remove('btn-send-primary');
-      first.parentNode.insertBefore(first, second);
-      document.getElementById('sendHint').textContent = viaWhatsapp
-        ? 'WhatsApp öffnet sich mit Ihrer fertigen Anfrage. Tippen Sie dort nur noch auf Senden. Fotos können Sie direkt im Chat anhängen.'
-        : 'Ihr E-Mail-Programm öffnet sich mit Ihrer fertigen Anfrage. Klicken Sie dort nur noch auf Senden.';
-      document.getElementById('sendSummary').textContent = text;
+    // Blockiert der Browser das Öffnen, bleiben die Schaltflächen.
+    if (viaWhatsapp) window.open(whatsappLink, '_blank', 'noopener');
+    else window.location.href = mailtoLink;
+  });
 
-      // Update progress to 100%
-      document.querySelector('.progress-bar-fill').style.width = '100%';
-      document.getElementById('currentStep').textContent = '✓';
-      document.querySelector('.step-indicator').textContent = 'Letzter Schritt: Anfrage senden';
-      document.querySelector('.konfig-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-      // Gewählten Kanal direkt öffnen. Blockiert der Browser das, bleiben die Schaltflächen.
-      if (viaWhatsapp) {
-        window.open(whatsappLink, '_blank', 'noopener');
-      } else {
-        window.location.href = mailtoLink;
-      }
-    });
-  }
-
-  function buildEmailBody() {
-    const d = state.data;
-    return `ANFRAGE ÜBER KONFIGURATOR
-========================
-
-ARBEITEN: ${d.arbeiten.join(', ')}
-BODENART: ${d.bodenart.join(', ')}
-FLÄCHE: ${d.flaeche} m² | RÄUME: ${d.raeume || 'k.A.'}
-OBJEKTTYP: ${d.objekttyp}
-ETAGE: ${d.etage} | AUFZUG: ${d.aufzug || 'k.A.'}
-ZEITRAHMEN: ${d.zeitrahmen}
-
-KONTAKT
--------
-${d.kundentyp === 'firma' ? 'FIRMA: ' + d.firmenname + '\n' : ''}NAME: ${d.vorname} ${d.nachname}
-TELEFON: ${d.telefon}
-E-MAIL: ${d.email || 'k.A.'}
-ADRESSE: ${d.strasse}, ${d.plz} ${d.ort}
-KANAL: ${d.kanal}
-
-NACHRICHT: ${d.nachricht || '–'}
-`;
-  }
-
+  refresh();
 });
