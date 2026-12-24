@@ -170,15 +170,20 @@ export function erstelleChat(formular) {
   const fotoFeld = $('fotoFeld');
   const fotosZurueck = () => $('nachricht').closest('.konfig-field').before(fotoFeld);
 
+  let knopfWeiter = null;
+  const fotoStand = () => {
+    if (!knopfWeiter) return;
+    knopfWeiter.disabled = false;
+    knopfWeiter.textContent = formular.fotos.length ? 'Weiter' : 'Weiter ohne Fotos';
+  };
+  // Gesperrt, bis die Fotos verkleinert sind. In der Capture-Phase, also vor dem Formular:
+  // Sind schon alle Plätze belegt, meldet es sofort „fertig“.
+  fotoFeld.addEventListener('change', () => { if (knopfWeiter) knopfWeiter.disabled = true; }, true);
+  fotoFeld.addEventListener('fotosneu', fotoStand);
+
   function fotoFrage(f) {
-    const knopfWeiter = neu('button', 'chat-weiter');
-    const stand = () => {
-      knopfWeiter.disabled = false;
-      knopfWeiter.textContent = formular.fotos.length ? 'Weiter' : 'Weiter ohne Fotos';
-    };
-    stand();
-    fotoFeld.onchange = () => { knopfWeiter.disabled = true; }; // bis die Fotos verkleinert sind
-    fotoFeld.addEventListener('fotosneu', stand);
+    knopfWeiter = neu('button', 'chat-weiter');
+    fotoStand();
     knopfWeiter.addEventListener('click', () => weiter(f));
     return [fotoFeld, knopfWeiter];
   }
