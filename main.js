@@ -208,3 +208,28 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
   document.querySelectorAll('[data-wa-open]').forEach(b => b.addEventListener('click', () => { set(true); panel.querySelector('.wa-chip').focus(); }));
 });
+
+// --- Kontaktformular: Nachricht fertig ausgefüllt per E-Mail oder WhatsApp öffnen ---
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('kontaktForm');
+  if (!form) return;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const text = [
+      data.get('message').trim(),
+      '',
+      'Name: ' + data.get('name').trim(),
+      'E-Mail: ' + data.get('email').trim(),
+      data.get('phone').trim() && 'Telefon: ' + data.get('phone').trim()
+    ].join('\n').trim();
+    const hint = document.getElementById('kontaktHint');
+    if (event.submitter && event.submitter.value === 'whatsapp') {
+      window.open('https://wa.me/4917673553961?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      hint.textContent = 'WhatsApp öffnet sich mit Ihrer Nachricht. Tippen Sie dort noch auf Senden.';
+    } else {
+      window.location.href = 'mailto:support@parkett-heidt.de?subject=' + encodeURIComponent('Kontaktanfrage über die Website') + '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'));
+      hint.textContent = 'Ihr E-Mail-Programm öffnet sich mit Ihrer Nachricht. Klicken Sie dort noch auf Senden. Öffnet sich nichts, nutzen Sie bitte WhatsApp oder rufen Sie an: 0176 73553961.';
+    }
+  });
+});

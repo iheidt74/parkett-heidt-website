@@ -94,6 +94,11 @@ button.hv-choice { width: 100%; font-family: inherit; color: #fff; cursor: point
 .sp-contact__form .form-control { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #b8b8b8; border-radius: 10px; font: inherit; background: #fff; }
 .sp-contact__form .form-control:focus { outline: 3px solid var(--hv-green); outline-offset: 1px; border-color: var(--hv-green); }
 .sp-contact__form .btn { min-height: 52px; border-radius: 10px; font-weight: 700; font-size: 17px; }
+.sp-send { display: grid; gap: 12px; }
+.sp-contact__form .sp-send .btn { width: 100%; }
+.sp-contact__form .sp-send__wa { background: #fff; color: var(--hv-green); border: 2px solid var(--hv-green); }
+.sp-send__hint { margin: 12px 0 0; font-size: 15px; line-height: 23px; color: var(--hv-muted); }
+@media (min-width: 560px) { .sp-send { grid-template-columns: 1fr 1fr; } }
 .sp-map { border-radius: 16px; overflow: hidden; border: 1px solid var(--hv-line); line-height: 0; }
 @media (min-width: 1000px) { .sp-contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
 

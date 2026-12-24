@@ -135,11 +135,7 @@
         </div>
         <div class="sp-contact__form">
           <h2>Schreiben Sie uns</h2>
-          <form action="https://api.web3forms.com/submit" method="POST">
-                <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY_HERE">
-                <input type="hidden" name="subject" value="Neue Kontaktanfrage über Parkett Heidt Webseite">
-                <!-- Redirect on successful submit could be added here -->
-                
+          <form id="kontaktForm" action="mailto:support@parkett-heidt.de" method="POST" enctype="text/plain">
                 <div class="form-group">
                   <label for="name">Name *</label>
                   <input type="text" id="name" name="name" class="form-control" required>
@@ -167,7 +163,11 @@
                   </label>
                 </div>
                 
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Nachricht senden</button>
+                <div class="sp-send">
+                  <button type="submit" class="btn btn-primary" value="mail">Per E-Mail senden</button>
+                  <button type="submit" class="btn sp-send__wa" value="whatsapp">Per WhatsApp senden</button>
+                </div>
+                <p class="sp-send__hint" id="kontaktHint" role="status">Ihre Nachricht öffnet sich fertig ausgefüllt in Ihrem E-Mail-Programm oder in WhatsApp. Dort tippen Sie nur noch auf Senden.</p>
               </form>
         </div>
       </section>
