@@ -119,6 +119,12 @@
           <p>Erhalten Sie Ihr kostenloses & unverbindliches Angebot</p>
         </div>
 
+        <!-- Zwei Wege zur selben Anfrage -->
+        <div class="konfig-modus" role="group" aria-label="Wie möchten Sie anfragen?">
+          <button type="button" data-modus-wahl="formular" aria-pressed="true"><i class="fas fa-list-check" aria-hidden="true"></i> Formular ausfüllen</button>
+          <button type="button" data-modus-wahl="chat" aria-pressed="false"><i class="fas fa-comments" aria-hidden="true"></i> Fragen im Chat beantworten</button>
+        </div>
+
         <!-- Progress -->
         <div class="konfig-progress">
           <div class="step-indicator" aria-live="polite">Schritt 1 von 5</div>
@@ -226,6 +232,56 @@
         <!-- ===== SCHRITT: Details, alles freiwillig (nur beim Verlegen und Schleifen) ===== -->
         <div class="konfig-step" data-step="details">
           <p class="konfig-hint">Diese Fragen sind freiwillig. Sie helfen uns, den Preis besser zu schätzen.</p>
+          <div data-when="holz" hidden>
+          <p class="konfig-question">Welche Holzart?</p>
+          <div class="option-grid compact" data-field="holzart" data-multi="false">
+            <div class="option-card option-card--text" data-value="eiche">
+              <span>Eiche</span>
+            </div>
+            <div class="option-card option-card--text" data-value="buche">
+              <span>Buche</span>
+            </div>
+            <div class="option-card option-card--text" data-value="ahorn">
+              <span>Ahorn</span>
+            </div>
+            <div class="option-card option-card--text" data-value="nussbaum">
+              <span>Nussbaum</span>
+            </div>
+            <div class="option-card option-card--text" data-value="andere">
+              <span>Andere</span>
+            </div>
+            <div class="option-card option-card--text" data-value="offen">
+              <span>Weiß ich nicht</span>
+            </div>
+          </div>
+          </div>
+          <div data-when="zustand" hidden>
+          <p class="konfig-question">In welchem Zustand ist der Boden?</p>
+          <p class="konfig-hint">Mehrfachauswahl möglich</p>
+          <div class="option-grid compact" data-field="zustand" data-multi="true">
+            <div class="option-card option-card--text" data-value="matt">
+              <span>Matt oder abgenutzt</span>
+            </div>
+            <div class="option-card option-card--text" data-value="kratzer">
+              <span>Kratzer</span>
+            </div>
+            <div class="option-card option-card--text" data-value="dellen">
+              <span>Dellen oder Löcher</span>
+            </div>
+            <div class="option-card option-card--text" data-value="flecken">
+              <span>Wasserflecken</span>
+            </div>
+            <div class="option-card option-card--text" data-value="fugen">
+              <span>Offene Fugen</span>
+            </div>
+            <div class="option-card option-card--text" data-value="lose">
+              <span>Lose Stellen</span>
+            </div>
+            <div class="option-card option-card--text" data-value="offen">
+              <span>Weiß ich nicht</span>
+            </div>
+          </div>
+          </div>
           <div data-when="verlegen" hidden>
           <p class="konfig-question">Muss der alte Boden raus?</p>
           <div class="option-grid compact" data-field="altbodenRaus" data-multi="false">
@@ -409,6 +465,17 @@
           </div>
         </div>
 
+        <!-- ===== CHAT: stellt die Fragen einzeln, Fragen stehen in konfigurator-chat.js ===== -->
+        <div class="konfig-step" data-step="chat">
+          <p class="chat-blase">Guten Tag! Ich stelle Ihnen nacheinander ein paar kurze Fragen, meist reicht Antippen. Ich bin ein automatischer Assistent. Ihre Anfrage geht am Ende an Parkett Heidt.</p>
+          <div id="chatVerlauf"></div>
+          <details class="chat-fragen">
+            <summary>Haben Sie zwischendurch eine Frage?</summary>
+            <div id="chatFaq"></div>
+          </details>
+          <p class="chat-hilfe">Lieber persönlich sprechen? <a href="tel:+4917673553961">0176 73553961</a></p>
+        </div>
+
         <!-- ===== SCHRITT: Kontaktdaten ===== -->
         <div class="konfig-step" data-step="kontakt">
           <p class="konfig-question">Wie erreichen wir Sie?</p>
@@ -436,7 +503,7 @@
             </div>
           </div>
 
-          <div class="konfig-field">
+          <div class="konfig-field" id="fotoFeld">
             <label for="fotos">Fotos vom Boden oder Raum</label>
             <p class="konfig-hint" id="fotosHinweis">Bis zu 5 Fotos. Damit können wir genauer schätzen.</p>
             <input type="file" id="fotos" accept="image/*" multiple aria-describedby="fotosHinweis" class="foto-input">

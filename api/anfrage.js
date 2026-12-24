@@ -35,6 +35,8 @@ function vonEigenerSeite(request) {
 const CRM_ANTWORTEN = [
   ['arbeiten', 'arbeiten', 'Welche Arbeiten?'],
   ['boden', 'boden', 'Welcher Bodenbelag?'],
+  ['holzart', 'holzart', 'Welche Holzart?'],
+  ['zustand', 'zustand', 'Zustand des Bodens'],
   ['flaecheM2', 'flaeche', 'Fläche in m²'],
   ['raeume', 'raeume', 'Anzahl Räume'],
   ['alterBodenRaus', 'alter-boden-raus', 'Muss der alte Boden raus?'],
