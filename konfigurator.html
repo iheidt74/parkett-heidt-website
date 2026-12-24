@@ -144,7 +144,7 @@
             </div>
             <div class="option-card option-card--bild" data-value="schleifen">
               <img src="/img/quiz/arbeiten-schleifen.webp" alt="" width="480" height="360" loading="lazy">
-              <span>Schleifen und neu versiegeln</span>
+              <span>Schleifen und lackieren, ölen oder wachsen</span>
             </div>
             <div class="option-card option-card--bild" data-value="reparatur">
               <img src="/img/quiz/arbeiten-reparatur.webp" alt="" width="480" height="360" loading="lazy">
@@ -232,6 +232,49 @@
         <!-- ===== SCHRITT: Details, alles freiwillig (nur beim Verlegen und Schleifen) ===== -->
         <div class="konfig-step" data-step="details">
           <p class="konfig-hint">Diese Fragen sind freiwillig. Sie helfen uns, den Preis besser zu schätzen.</p>
+          <div data-when="schleifen" hidden>
+          <p class="konfig-question">Was soll nach dem Schleifen auf den Boden?</p>
+          <div class="option-grid" data-field="versiegelung" data-multi="false">
+            <div class="option-card option-card--bild" data-value="lack">
+              <img src="/img/quiz/arbeiten-lackieren.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Lack</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="oel">
+              <img src="/img/quiz/arbeiten-oelen.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Öl</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="wachs">
+              <img src="/img/quiz/arbeiten-nachoelen.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Hartwachs</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="offen">
+              <img src="/img/quiz/arbeiten-beratung.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Weiß ich noch nicht</span>
+            </div>
+          </div>
+          <p class="konfig-erklaerung">Kurz erklärt (neues Fenster): <a href="/parkett-oberflaechen.html#lack" target="_blank" rel="noopener">Lack</a> <a href="/parkett-oberflaechen.html#oel" target="_blank" rel="noopener">Öl</a> <a href="/parkett-oberflaechen.html#hartwachs" target="_blank" rel="noopener">Hartwachs</a></p>
+          </div>
+          <div data-when="lack" hidden>
+          <p class="konfig-question">Welcher Lack soll es sein?</p>
+          <div class="option-grid compact" data-field="lackart" data-multi="false">
+            <div class="option-card option-card--text" data-value="1k">
+              <span>1-Komponenten-Lack</span>
+            </div>
+            <div class="option-card option-card--text" data-value="2k">
+              <span>2-Komponenten-Lack</span>
+            </div>
+            <div class="option-card option-card--text" data-value="invisible">
+              <span>Loba Invisible, sieht aus wie unbehandelt</span>
+            </div>
+            <div class="option-card option-card--text" data-value="supra">
+              <span>Loba Supra, besonders robust</span>
+            </div>
+            <div class="option-card option-card--text" data-value="offen">
+              <span>Weiß ich noch nicht</span>
+            </div>
+          </div>
+          <p class="konfig-erklaerung">Kurz erklärt (neues Fenster): <a href="/parkett-oberflaechen.html#lack-1k" target="_blank" rel="noopener">1-Komponenten-Lack</a> <a href="/parkett-oberflaechen.html#lack-2k" target="_blank" rel="noopener">2-Komponenten-Lack</a> <a href="/parkett-oberflaechen.html#invisible" target="_blank" rel="noopener">Loba Invisible</a> <a href="/parkett-oberflaechen.html#supra" target="_blank" rel="noopener">Loba Supra</a></p>
+          </div>
           <div data-when="holz" hidden>
           <p class="konfig-question">Welche Holzart?</p>
           <div class="option-grid compact" data-field="holzart" data-multi="false">
@@ -304,23 +347,6 @@
               <span>Nein, mitliefern</span>
             </div>
             <div class="option-card option-card--text" data-value="offen">
-              <span>Weiß ich noch nicht</span>
-            </div>
-          </div>
-          </div>
-          <div data-when="schleifen" hidden>
-          <p class="konfig-question">Wie soll der Boden versiegelt werden?</p>
-          <div class="option-grid" data-field="versiegelung" data-multi="false">
-            <div class="option-card option-card--bild" data-value="lack">
-              <img src="/img/quiz/arbeiten-lackieren.webp" alt="" width="480" height="360" loading="lazy">
-              <span>Lack</span>
-            </div>
-            <div class="option-card option-card--bild" data-value="oel">
-              <img src="/img/quiz/arbeiten-oelen.webp" alt="" width="480" height="360" loading="lazy">
-              <span>Öl</span>
-            </div>
-            <div class="option-card option-card--bild" data-value="offen">
-              <img src="/img/quiz/arbeiten-beratung.webp" alt="" width="480" height="360" loading="lazy">
               <span>Weiß ich noch nicht</span>
             </div>
           </div>

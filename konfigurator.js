@@ -56,12 +56,15 @@ document.addEventListener('DOMContentLoaded', function() {
     return Math.max(1, Math.round(4 * Math.sqrt(flaeche * raeume) * 1.1 - 0.9 * raeume));
   }
 
+  const lackFrage = () => has('arbeiten', 'schleifen') && data.versiegelung === 'lack';
+
   function refresh() {
     $('flaecheReq').hidden = $('bodenReq').hidden = flaecheFreiwillig();
     $('bodenFrage').textContent = has('arbeiten', 'verlegen') ? 'Welcher Boden soll verlegt werden?' : 'Welchen Boden haben Sie?';
     const sichtbar = {
       verlegen: has('arbeiten', 'verlegen'),
       schleifen: has('arbeiten', 'schleifen'),
+      lack: lackFrage(),
       holz: holzFragen(),
       zustand: zustandFragen(),
       fussleistenFrage: fussleistenAnbieten(),
@@ -255,7 +258,8 @@ document.addEventListener('DOMContentLoaded', function() {
         mitBoden && ['Räume', value('raeume')],
         verlegen && ['Alter Boden raus', label('altbodenRaus')],
         verlegen && ['Neuer Boden vorhanden', label('bodenGekauft')],
-        has('arbeiten', 'schleifen') && ['Versiegelung', label('versiegelung')],
+        has('arbeiten', 'schleifen') && ['Oberfläche', label('versiegelung')],
+        lackFrage() && ['Lack', label('lackart')],
         fussleistenAnbieten() && ['Fußleisten dazu', label('fussleistenDazu')]
       ]),
       ...(mitFussleisten() ? section('Fußleisten', [
@@ -294,6 +298,7 @@ document.addEventListener('DOMContentLoaded', function() {
       alterBodenRaus: verlegen ? label('altbodenRaus') : '',
       neuerBodenVorhanden: verlegen ? label('bodenGekauft') : '',
       versiegelung: has('arbeiten', 'schleifen') ? label('versiegelung') : '',
+      lackart: lackFrage() ? label('lackart') : '',
       fussleisten: mitFussleisten() ? label('flArbeiten') : '',
       fussleistenMeter: mitFussleisten() && Number(value('flMeter')) || '',
       fussleistenBesorgt: mitFussleisten() && neu ? label('flLieferung') : '',

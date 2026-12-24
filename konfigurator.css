@@ -456,6 +456,11 @@
 .konfig-step .option-grid { margin-top: 0.6rem; }
 .konfig-step .konfig-hint + .field-row { margin-top: 0.6rem; }
 
+/* Links zu den Erklärungen, öffnen in einem neuen Fenster, damit die Eingaben bleiben */
+.konfig-step .konfig-erklaerung { margin: 0 0 1.25rem; color: var(--color-text-light); font-size: 0.92rem; line-height: 1.45; }
+.konfig-erklaerung a { display: inline-block; margin-right: 0.9rem; padding: 0.6rem 0; }
+.konfig-erklaerung a, .chat-blase a { color: var(--color-primary-dark); font-weight: 600; text-decoration: underline; }
+
 /* Antwortkarten mit Bild, kurze Antworten nur mit Text */
 .option-card.option-card--bild { justify-content: flex-start; padding: 0; overflow: hidden; }
 .option-card--bild img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }

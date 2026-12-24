@@ -29,6 +29,8 @@ TOP = {
                      'Parkett Heidt, Zur alten Gesenkschmiede 8, 42781 Haan. Rufen Sie an unter 0176 73553961, schreiben Sie per WhatsApp oder fordern Sie online Ihr Angebot an.'),
     'konfigurator.html': ('Angebot für Parkett und Boden anfordern | Parkett Heidt Haan',
                           'In wenigen Minuten zum kostenlosen und unverbindlichen Angebot: Beschreiben Sie Ihr Bodenprojekt online. Parkett Heidt, Meisterbetrieb in Haan.'),
+    'parkett-oberflaechen.html': ('Parkett: Lack, Öl oder Hartwachs? | Parkett Heidt Haan',
+                                  'Lack, Öl oder Hartwachs für Ihr Parkett? Die Unterschiede einfach erklärt, auch 1- und 2-Komponenten-Lack, Loba Invisible und Loba Supra.'),
     'impressum.html': ('Impressum und Datenschutz | Parkett Heidt Haan',
                        'Impressum und Datenschutzerklärung von Parkett Heidt, Zur alten Gesenkschmiede 8, 42781 Haan.'),
 }

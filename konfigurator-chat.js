@@ -5,6 +5,8 @@
  * sofort im Formular, und welche Fragen nötig sind, liest er dort ab. Deshalb kann der
  * Besucher jederzeit wechseln, und beide Wege senden dieselbe Anfrage.
  *
+ * Links zu Erklärungen (.konfig-erklaerung unter den Karten) übernimmt der Chat aus dem Formular.
+ *
  * Neue Frage: Feld im Formular anlegen, dann hier an der passenden Stelle eintragen.
  *   feld   Auswahlkarten im Formular (data-field)
  *   id     Eingabefeld oder Auswahlliste im Formular
@@ -13,6 +15,10 @@
  */
 const FRAGEN = [
   { step: 'arbeiten', feld: 'arbeiten', pflicht: true, frage: 'Was sollen wir für Sie machen?' },
+  { step: 'details', feld: 'versiegelung', frage: 'Was soll nach dem Schleifen auf den Boden?',
+    hilfe: 'Lack ist am pflegeleichtesten. Öl wirkt natürlich und lässt sich stellenweise ausbessern. Hartwachs ist Öl mit Wachs: natürlich im Aussehen und wasserabweisend.' },
+  { step: 'details', feld: 'lackart', frage: 'Welcher Lack soll es sein?',
+    hilfe: 'Wenn Sie unsicher sind, wählen Sie „Weiß ich noch nicht“. Wir beraten Sie vor Ort.' },
   { step: 'boden', feld: 'bodenart', pflicht: 'bodenReq', frage: () => document.getElementById('bodenFrage').textContent,
     hilfe: 'Landhausdielen sind lange, breite Bretter. Stabparkett besteht aus kurzen Stäben, oft im Fischgrätmuster. Wenn Sie unsicher sind, wählen Sie „Weiß ich noch nicht“.' },
   { step: 'boden', id: 'flaeche', pflicht: 'flaecheReq', einheit: 'm²', werte: [20, 40, 60, 80, 100], frage: 'Wie groß ist die Fläche ungefähr?',
@@ -22,8 +28,6 @@ const FRAGEN = [
   { step: 'details', feld: 'zustand', frage: 'In welchem Zustand ist der Boden?' },
   { step: 'details', feld: 'altbodenRaus', frage: 'Muss der alte Boden raus?' },
   { step: 'details', feld: 'bodenGekauft', frage: 'Haben Sie den neuen Boden schon?' },
-  { step: 'details', feld: 'versiegelung', frage: 'Wie soll der Boden versiegelt werden?',
-    hilfe: 'Lack bildet eine Schutzschicht und braucht wenig Pflege. Öl wirkt natürlicher und lässt sich stellenweise ausbessern, muss aber ab und zu aufgefrischt werden.' },
   { step: 'details', feld: 'fussleistenDazu', frage: 'Sollen wir auch die Fußleisten machen?' },
   { step: 'fussleisten', feld: 'flArbeiten', pflicht: true, frage: 'Was soll mit den Fußleisten passieren?' },
   { step: 'fussleisten', feld: 'flLieferung', frage: 'Wer besorgt die neuen Leisten?' },
@@ -40,7 +44,9 @@ const FRAGEN = [
 
 // Feste Antworten auf typische Fragen. Die Angaben stammen von den Leistungsseiten:
 // Ändert sich dort etwas, bitte auch hier anpassen. Keine Preise nennen.
+// Dritter Eintrag, falls vorhanden: Seite mit mehr Informationen.
 const ANTWORTEN = [
+  ['Lack, Öl oder Hartwachs?', 'Lack ist am pflegeleichtesten, lässt sich aber kaum stellenweise ausbessern. Öl und Hartwachs wirken natürlicher und lassen sich ausbessern, brauchen dafür regelmäßig Pflege.', '/parkett-oberflaechen.html'],
   ['Schleifen oder austauschen?', 'Oft reicht Schleifen. Massivparkett lässt sich 5 bis 8 Mal abschleifen, Fertigparkett 1 bis 2 Mal. Ein Austausch kommt eher infrage, wenn die Holzschicht zu dünn oder der Boden stark beschädigt ist. Das prüfen wir kostenlos vor Ort.'],
   ['Wie lange dauert das Schleifen?', 'In der Regel 1 bis 2 Tage pro Raum. Dazu kommt die Trocknungszeit von Lack oder Öl.'],
   ['Wie lange dauert das Verlegen?', 'Bei Parkett meist 1 bis 3 Tage pro Raum, je nach Größe und Muster. Dazu kommen Trocknungszeiten.'],
@@ -160,7 +166,8 @@ export function erstelleChat(formular) {
       liste.append(el);
     });
     if (karten.some(k => k.querySelector('img'))) liste.classList.add('chat-auswahl--bild');
-    if (!mehrere) return [liste];
+    const erklaerung = grid(f).parentElement.querySelector(':scope > .konfig-erklaerung');
+    if (!mehrere) return erklaerung ? [liste, erklaerung.cloneNode(true)] : [liste];
     sperre();
     weiterKnopf.addEventListener('click', () => weiter(f));
     return [neu('p', 'chat-hinweis', 'Mehrere Antworten sind möglich.'), liste, weiterKnopf];
@@ -308,11 +315,19 @@ export function erstelleChat(formular) {
     const liste = neu('div', 'chat-auswahl');
     const ausgabe = neu('div');
     ausgabe.setAttribute('role', 'status');
-    const sage = (frage, antwort) => {
-      ausgabe.replaceChildren(neu('p', 'chat-blase chat-blase--kunde', frage), neu('p', 'chat-blase', antwort));
+    const sage = (frage, antwort, seite) => {
+      const blase = neu('p', 'chat-blase', antwort);
+      if (seite) {
+        const link = neu('a', '', 'Mehr dazu (neues Fenster)');
+        link.href = seite;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        blase.append(' ', link);
+      }
+      ausgabe.replaceChildren(neu('p', 'chat-blase chat-blase--kunde', frage), blase);
       ausgabe.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
-    liste.append(...ANTWORTEN.map(([frage, antwort]) => knopf(frage, '', () => sage(frage, antwort))));
+    liste.append(...ANTWORTEN.map(([frage, antwort, seite]) => knopf(frage, '', () => sage(frage, antwort, seite))));
 
     const form = neu('form', 'chat-eingabe');
     const feld = neu('input');
