@@ -22,6 +22,13 @@ document.addEventListener('DOMContentLoaded', function() {
   const leistenLiefern = () => has('flArbeiten', 'neu') && data.flLieferung === 'heidt';
   const aufzugFragen = () => !['', 'eg', 'keller'].includes(value('etage')) && data.objekttyp !== 'einfamilienhaus';
 
+  // Datumsfelder liefern JJJJ-MM-TT, das lässt sich direkt als Text vergleichen
+  const heute = () => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  };
+  const datum = (id) => value(id).split('-').reverse().join('.');
+
   function steps() {
     return [
       'arbeiten',
@@ -47,9 +54,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const sichtbar = {
       neu: has('flArbeiten', 'neu'),
       liefern: leistenLiefern(),
-      entfernen: has('flArbeiten', 'entfernen')
+      entfernen: has('flArbeiten', 'entfernen'),
+      zeitraum: data.zeitrahmen === 'zeitraum'
     };
     document.querySelectorAll('[data-when]').forEach(el => { el.hidden = !sichtbar[el.dataset.when]; });
+    $('terminVon').min = heute();
+    $('terminBis').min = value('terminVon') || heute();
     $('flRaeumeFeld').hidden = !nurFussleisten();
     $('flMeter').disabled = $('flUnbekannt').checked;
     const meter = geschaetzteMeter();
@@ -116,7 +126,11 @@ document.addEventListener('DOMContentLoaded', function() {
     $('firmaField').style.display = data.kundentyp === 'firma' ? 'block' : 'none';
   }));
 
-  ['flaeche', 'raeume', 'etage', 'flUnbekannt'].forEach(id => $(id).addEventListener('input', refresh));
+  ['flaeche', 'raeume', 'etage', 'flUnbekannt', 'terminVon'].forEach(id => $(id).addEventListener('input', refresh));
+  // Kalender beim Klick auf das ganze Feld öffnen, nicht nur auf das Symbol
+  ['terminVon', 'terminBis'].forEach(id => $(id).addEventListener('click', e => {
+    try { e.target.showPicker(); } catch { /* älterer Browser: Symbol im Feld nutzen */ }
+  }));
   $('flSchaetzung').addEventListener('click', () => { $('flMeter').value = geschaetzteMeter(); });
 
   // --- Schritte ---
@@ -161,7 +175,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!data.objekttyp) return fail('Bitte wählen Sie den Objekttyp.');
         return value('etage') !== '' || fail('Bitte wählen Sie die Etage.', 'etage');
       case 'termin':
-        return Boolean(data.zeitrahmen) || fail('Bitte wählen Sie einen Zeitrahmen.');
+        if (!data.zeitrahmen) return fail('Bitte wählen Sie einen Zeitrahmen.');
+        if (data.zeitrahmen !== 'zeitraum') return true;
+        if (!value('terminVon')) return fail('Bitte wählen Sie das Datum „Von“.', 'terminVon');
+        if (value('terminVon') < heute()) return fail('Das Datum „Von“ liegt in der Vergangenheit.', 'terminVon');
+        if (!value('terminBis')) return fail('Bitte wählen Sie das Datum „Bis“.', 'terminBis');
+        return value('terminBis') >= value('terminVon') || fail('„Bis“ darf nicht vor „Von“ liegen.', 'terminBis');
       case 'kontakt':
         if (!value('vorname')) return fail('Bitte geben Sie Ihren Vornamen ein.', 'vorname');
         if (!value('nachname')) return fail('Bitte geben Sie Ihren Nachnamen ein.', 'nachname');
@@ -229,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function() {
         ['Art', label('objekttyp')],
         ['Etage', $('etage').selectedOptions[0].textContent],
         aufzugFragen() && ['Aufzug', label('aufzug')],
-        ['Zeitraum', label('zeitrahmen')],
+        ['Zeitraum', data.zeitrahmen === 'zeitraum' ? `${datum('terminVon')} bis ${datum('terminBis')}` : label('zeitrahmen')],
         data.fotos === 'ja' && ['Fotos', 'schicke ich mit']
       ]),
       ...section('Kontakt', [

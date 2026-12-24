@@ -178,11 +178,6 @@
   line-height: 1.3;
 }
 
-/* Smaller option cards for timeline etc. */
-.option-grid.compact {
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-}
-
 /* Binary yes/no cards */
 .option-grid.binary {
   grid-template-columns: 1fr 1fr;
@@ -487,6 +482,7 @@
 .konfig-check input { width: 20px; height: 20px; accent-color: var(--color-primary); }
 .konfig-estimate { display: block; min-height: 44px; margin-bottom: 0.5rem; padding: 0.5rem 1rem; border: 2px solid var(--color-primary); border-radius: 8px; background: transparent; color: var(--color-primary-dark); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .konfig-wrapper { scroll-margin-top: 88px; }
+.konfig-field input[type="date"] { min-height: 52px; }
 .konfig-step .option-grid { margin-top: 0.6rem; }
 .konfig-step .konfig-hint + .field-row { margin-top: 0.6rem; }
 
@@ -495,7 +491,7 @@
 .option-card--bild img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .option-card--bild span { display: flex; flex: 1; align-items: center; justify-content: center; padding: 0.6rem 0.5rem; font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
 .option-card--bild.selected::after { border: 2px solid #fff; box-sizing: content-box; }
-.option-card.option-card--text { min-height: 56px; padding: 0.75rem; }
+.option-card.option-card--text { min-height: 56px; padding: 0.75rem 0.4rem; }
 .option-card--text span { font-size: 0.95rem; font-weight: 600; }
 .option-card--text.selected::after { width: 18px; height: 18px; top: 6px; right: 6px; font-size: 0.6rem; }
 @media (min-width: 601px) { .option-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
