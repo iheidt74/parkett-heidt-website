@@ -5,6 +5,8 @@
  *   SMTP_HOST, SMTP_USER, SMTP_PASS   Postfach, über das gesendet wird
  *   SMTP_PORT                         freiwillig, sonst 465
  *   ANFRAGE_AN                        freiwillig, sonst support@parkett-heidt.de
+ *   CRM_WEBHOOK_URL                   freiwillig, https-Adresse, die jede Anfrage als JSON bekommt
+ *   CRM_TOKEN                         freiwillig, geht als "Authorization: Bearer …" mit
  *
  * Alles außer { ok: true } heißt für die Seite: Der Besucher sendet selbst per WhatsApp oder E-Mail.
  * Deshalb wird nie still verworfen, auch nicht bei Verdacht auf Spam.
@@ -24,6 +26,45 @@ function vonEigenerSeite(request) {
     const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
     return new URL(request.headers.get('origin')).host === host;
   } catch {
+    return false;
+  }
+}
+
+// Felder für das CRM. Unbekanntes aus dem Browser wird nicht weitergereicht.
+const CRM_FELDER = [
+  'arbeiten', 'boden', 'flaecheM2', 'raeume', 'alterBodenRaus', 'neuerBodenVorhanden', 'versiegelung',
+  'fussleisten', 'fussleistenMeter', 'fussleistenBesorgt', 'plz', 'etage', 'aufzug', 'zeitraum',
+  'kundentyp', 'firma', 'name', 'telefon', 'email', 'nachricht'
+];
+
+function crmDaten(roh) {
+  try {
+    const daten = JSON.parse(roh);
+    return Object.fromEntries(CRM_FELDER
+      .filter(feld => ['string', 'number'].includes(typeof daten[feld]) && daten[feld] !== '')
+      .map(feld => [feld, typeof daten[feld] === 'number' ? daten[feld] : daten[feld].slice(0, 2000)]));
+  } catch {
+    return {};
+  }
+}
+
+/** Übergibt die Anfrage an das CRM. Ein Fehler hält die E-Mail nie auf. */
+async function anCrm(anfrage) {
+  try {
+    const { CRM_WEBHOOK_URL, CRM_TOKEN } = process.env;
+    if (new URL(CRM_WEBHOOK_URL).protocol !== 'https:') throw new Error('nur https');
+    const antwortCrm = await fetch(CRM_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(CRM_TOKEN && { Authorization: `Bearer ${CRM_TOKEN}` }) },
+      body: JSON.stringify(anfrage),
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!antwortCrm.ok) throw new Error(`Status ${antwortCrm.status}`);
+    return true;
+  } catch (fehler) {
+    // Ohne Adresse und Kundendaten, die Adresse kann einen Schlüssel enthalten
+    console.error('CRM-Übergabe fehlgeschlagen:', /^(Status \d+|nur https)$/.test(fehler.message) ? fehler.message : fehler.name);
     return false;
   }
 }
@@ -57,6 +98,15 @@ export async function POST(request) {
   const fotos = await Promise.all(dateien.map(async d => Buffer.from(await d.arrayBuffer())));
   if (!fotos.every(istJpeg)) return antwort(400, 'fotos');
 
+  const crmFehlt = process.env.CRM_WEBHOOK_URL && !(await anCrm({
+    id: crypto.randomUUID(),
+    eingang: new Date().toISOString(),
+    quelle: 'Website-Formular',
+    ...crmDaten(form.get('daten')),
+    anzahlFotos: fotos.length,
+    text
+  }));
+
   const port = Number(SMTP_PORT) || 465;
   const transport = nodemailer.createTransport({
     host: SMTP_HOST,
@@ -75,7 +125,7 @@ export async function POST(request) {
       to: ANFRAGE_AN || 'support@parkett-heidt.de',
       replyTo: /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email) ? { name, address: email } : undefined,
       subject: `Neue Anfrage: ${[arbeiten, plz, name].filter(Boolean).join(', ')}`,
-      text,
+      text: crmFehlt ? `${text}\n\nHINWEIS: Diese Anfrage kam nicht im CRM an. Bitte dort von Hand anlegen.` : text,
       attachments: fotos.map((content, i) => ({ filename: `foto-${i + 1}.jpg`, content, contentType: 'image/jpeg' }))
     });
   } catch (fehler) {

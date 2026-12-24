@@ -259,6 +259,35 @@ document.addEventListener('DOMContentLoaded', function() {
     ].join('\n').trim();
   }
 
+  // --- Dieselben Angaben als einzelne Felder, für die Übergabe an ein CRM ---
+  function buildDaten() {
+    const mitBoden = steps().includes('boden');
+    const verlegen = has('arbeiten', 'verlegen');
+    const neu = has('flArbeiten', 'neu');
+    return {
+      arbeiten: label('arbeiten'),
+      boden: mitBoden ? label('bodenart') : '',
+      flaecheM2: mitBoden && Number(value('flaeche')) || '',
+      raeume: mitBoden && Number(value('raeume')) || '',
+      alterBodenRaus: verlegen ? label('altbodenRaus') : '',
+      neuerBodenVorhanden: verlegen ? label('bodenGekauft') : '',
+      versiegelung: has('arbeiten', 'schleifen') ? label('versiegelung') : '',
+      fussleisten: mitFussleisten() ? label('flArbeiten') : '',
+      fussleistenMeter: mitFussleisten() && Number(value('flMeter')) || '',
+      fussleistenBesorgt: mitFussleisten() && neu ? label('flLieferung') : '',
+      plz: value('plz'),
+      etage: value('etage') && $('etage').selectedOptions[0].textContent,
+      aufzug: aufzugFragen() ? label('aufzug') : '',
+      zeitraum: data.zeitrahmen === 'zeitraum' ? `${datum('terminVon')} bis ${datum('terminBis')}` : label('zeitrahmen'),
+      kundentyp: data.kundentyp,
+      firma: data.kundentyp === 'firma' ? value('firmenname') : '',
+      name: value('name'),
+      telefon: value('telefon'),
+      email: value('email'),
+      nachricht: value('nachricht')
+    };
+  }
+
   // --- Fotos: im Browser verkleinern, damit sie auch bei schwachem Netz durchgehen ---
   const MAX_FOTOS = 5;
   const MAX_FOTO_BYTES = 800_000; // 5 Fotos bleiben so unter der Grenze des Servers
@@ -351,6 +380,7 @@ document.addEventListener('DOMContentLoaded', function() {
   async function direktSenden() {
     const form = new FormData();
     form.set('text', buildText());
+    form.set('daten', JSON.stringify(buildDaten()));
     form.set('arbeiten', label('arbeiten'));
     ['name', 'telefon', 'email', 'plz'].forEach(id => form.set(id, value(id)));
     form.set('zusatz', $('kfZusatz').value);
