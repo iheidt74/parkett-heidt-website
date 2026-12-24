@@ -489,3 +489,13 @@
 .konfig-wrapper { scroll-margin-top: 88px; }
 .konfig-step .option-grid { margin-top: 0.6rem; }
 .konfig-step .konfig-hint + .field-row { margin-top: 0.6rem; }
+
+/* Antwortkarten mit Bild, kurze Antworten nur mit Text */
+.option-card.option-card--bild { justify-content: flex-start; padding: 0; overflow: hidden; }
+.option-card--bild img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.option-card--bild span { display: flex; flex: 1; align-items: center; justify-content: center; padding: 0.6rem 0.5rem; font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
+.option-card--bild.selected::after { border: 2px solid #fff; box-sizing: content-box; }
+.option-card.option-card--text { min-height: 56px; padding: 0.75rem; }
+.option-card--text span { font-size: 0.95rem; font-weight: 600; }
+.option-card--text.selected::after { width: 18px; height: 18px; top: 6px; right: 6px; font-size: 0.6rem; }
+@media (min-width: 601px) { .option-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
