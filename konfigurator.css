@@ -456,10 +456,23 @@
 .konfig-step .option-grid { margin-top: 0.6rem; }
 .konfig-step .konfig-hint + .field-row { margin-top: 0.6rem; }
 
-/* Links zu den Erklärungen, öffnen in einem neuen Fenster, damit die Eingaben bleiben */
+/* Links zu den Erklärungen, öffnen ein kleines Fenster (konfigurator-erklaerung.js) */
 .konfig-step .konfig-erklaerung { margin: 0 0 1.25rem; color: var(--color-text-light); font-size: 0.92rem; line-height: 1.45; }
 .konfig-erklaerung a { display: inline-block; margin-right: 0.9rem; padding: 0.6rem 0; }
 .konfig-erklaerung a, .chat-blase a { color: var(--color-primary-dark); font-weight: 600; text-decoration: underline; }
+
+.erklaer-fenster { width: min(480px, calc(100vw - 32px)); max-height: min(80vh, 720px); margin: auto; padding: 0; border: 0; border-radius: 16px; background: #fff; color: var(--color-text); box-shadow: 0 18px 50px rgba(0,0,0,0.3); }
+.erklaer-fenster[open] { display: flex; flex-direction: column; }
+.erklaer-fenster::backdrop { background: rgba(0,0,0,0.5); }
+.erklaer-inhalt { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; line-height: 1.5; }
+.erklaer-inhalt:focus { outline: none; }
+.erklaer-inhalt .sp-variante { padding: 0; border: 0; }
+.erklaer-inhalt .sp-variante + .sp-variante { margin-top: 1.75rem; }
+.erklaer-inhalt .sp-variante img { aspect-ratio: 16 / 9; }
+/* Am Handy zählt der Text: Das Bild steht schon auf der Karte, ohne es passt alles ohne Scrollen */
+@media (max-width: 600px) { .erklaer-inhalt .sp-variante img { display: none; } }
+.erklaer-zu { flex: none; min-height: 48px; margin: 0.75rem 1.25rem 1.25rem; border: 0; border-radius: 8px; background: var(--color-primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.erklaer-zu:hover { background: var(--color-primary-dark); }
 
 /* Antwortkarten mit Bild, kurze Antworten nur mit Text */
 .option-card.option-card--bild { justify-content: flex-start; padding: 0; overflow: hidden; }
@@ -502,7 +515,7 @@
 
 /* Chat: bleibt über den Kontaktdaten stehen */
 .konfig-wrapper[data-modus="chat"][data-aktuell="kontakt"] [data-step="chat"] { display: block; animation: none; }
-.konfig-wrapper[data-aktuell="kontakt"] .chat-hilfe { display: none; }
+:is(.konfig-wrapper[data-aktuell="kontakt"], .konfig-wrapper[data-aktuell="gesendet"], .konfig-wrapper[data-aktuell="selbst-senden"]) .konfig-hilfe { display: none; }
 .konfig-wrapper[data-modus="chat"] [data-step="kontakt"] > .konfig-question { display: none; }
 .konfig-step .chat-blase { width: fit-content; max-width: min(85%, 560px); margin: 0 0 0.6rem; padding: 0.75rem 1rem; border-radius: 16px 16px 16px 4px; background: var(--color-bg-soft); color: var(--color-text); line-height: 1.45; overflow-wrap: anywhere; }
 .chat-blase:focus { outline: none; }
@@ -531,8 +544,10 @@
 .chat-weiter:disabled { opacity: 0.5; cursor: default; }
 .konfig-step .chat-fehler { min-height: 1.4em; margin: 0.4rem 0 0; color: #b3261e; font-size: 0.92rem; font-weight: 600; }
 .chat-fehler:empty { display: none; }
-.konfig-step .chat-hilfe { margin-top: 1rem; color: var(--color-text-light); font-size: 0.92rem; }
-.chat-hilfe a { color: var(--color-primary-dark); font-weight: 600; text-decoration: underline; }
+.konfig-hilfe { margin: 1rem 0 0; color: var(--color-text-light); font-size: 0.92rem; }
+.konfig-hilfe :is(a, button) { display: inline-block; padding: 0.6rem 0; border: 0; background: none; color: var(--color-primary-dark); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+/* Am Handy verdeckt der schwebende Knopf Fragen und Antworten. WhatsApp steht dort in der Zeile darüber. */
+@media (max-width: 768px) { body.home-v2 .wa-fab { display: none; } body.home-v2 .wa-panel { bottom: 12px; } }
 :is(.konfig-modus button, .chat-wahl, .chat-weiter, .chat-aendern, .chat-ueberspringen):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 @media (max-width: 600px) { .chat-auswahl--bild { grid-template-columns: repeat(2, 1fr); } }
 .konfig-wrapper[data-modus="chat"] [data-step="kontakt"] #fotoFeld { display: none; }

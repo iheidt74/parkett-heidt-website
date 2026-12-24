@@ -318,10 +318,9 @@ export function erstelleChat(formular) {
     const sage = (frage, antwort, seite) => {
       const blase = neu('p', 'chat-blase', antwort);
       if (seite) {
-        const link = neu('a', '', 'Mehr dazu (neues Fenster)');
+        const link = neu('a', '', 'Mehr dazu');
         link.href = seite;
-        link.target = '_blank';
-        link.rel = 'noopener';
+        link.setAttribute('aria-haspopup', 'dialog');
         blase.append(' ', link);
       }
       ausgabe.replaceChildren(neu('p', 'chat-blase chat-blase--kunde', frage), blase);

@@ -7,8 +7,10 @@
  */
 import './konfigurator.css';
 import { erstelleChat } from './konfigurator-chat.js';
+import { erklaerungenImFenster } from './konfigurator-erklaerung.js';
 document.addEventListener('DOMContentLoaded', function() {
   'use strict';
+  erklaerungenImFenster();
 
   const $ = (id) => document.getElementById(id);
   const value = (id) => $(id).value.trim();
