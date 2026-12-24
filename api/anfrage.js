@@ -5,8 +5,8 @@
  *   SMTP_HOST, SMTP_USER, SMTP_PASS   Postfach, über das gesendet wird
  *   SMTP_PORT                         freiwillig, sonst 465
  *   ANFRAGE_AN                        freiwillig, sonst support@parkett-heidt.de
- *   CRM_WEBHOOK_URL                   freiwillig, https-Adresse, die jede Anfrage als JSON bekommt
- *   CRM_TOKEN                         freiwillig, geht als "Authorization: Bearer …" mit
+ *   CRM_WEBHOOK_URL                   freiwillig, Eingang der Bonus-App: https://…/api/v1/leads
+ *   CRM_TOKEN                         Schlüssel des API-Zugangs mit dem Recht "Anfragen: Nur abgeben"
  *
  * Alles außer { ok: true } heißt für die Seite: Der Besucher sendet selbst per WhatsApp oder E-Mail.
  * Deshalb wird nie still verworfen, auch nicht bei Verdacht auf Spam.
@@ -30,22 +30,64 @@ function vonEigenerSeite(request) {
   }
 }
 
-// Felder für das CRM. Unbekanntes aus dem Browser wird nicht weitergereicht.
-const CRM_FELDER = [
-  'arbeiten', 'boden', 'flaecheM2', 'raeume', 'alterBodenRaus', 'neuerBodenVorhanden', 'versiegelung',
-  'fussleisten', 'fussleistenMeter', 'fussleistenBesorgt', 'plz', 'etage', 'aufzug', 'zeitraum',
-  'kundentyp', 'firma', 'name', 'telefon', 'email', 'nachricht'
+// Antworten für den Eingang der Bonus-App: Feld im Formular, feste Kennung, Frage.
+// Die Kennungen nicht ändern, ihnen kann man in der App Auftragsfelder zuordnen.
+const CRM_ANTWORTEN = [
+  ['arbeiten', 'arbeiten', 'Welche Arbeiten?'],
+  ['boden', 'boden', 'Welcher Bodenbelag?'],
+  ['flaecheM2', 'flaeche', 'Fläche in m²'],
+  ['raeume', 'raeume', 'Anzahl Räume'],
+  ['alterBodenRaus', 'alter-boden-raus', 'Muss der alte Boden raus?'],
+  ['neuerBodenVorhanden', 'neuer-boden-vorhanden', 'Neuer Boden schon vorhanden?'],
+  ['versiegelung', 'versiegelung', 'Lack oder Öl?'],
+  ['fussleisten', 'fussleisten', 'Fußleisten'],
+  ['fussleistenMeter', 'fussleisten-meter', 'Fußleisten in Metern'],
+  ['fussleistenBesorgt', 'fussleisten-besorgt', 'Wer besorgt die Fußleisten?'],
+  ['plz', 'plz', 'Postleitzahl'],
+  ['etage', 'etage', 'Etage'],
+  ['aufzug', 'aufzug', 'Aufzug vorhanden?'],
+  ['zeitraum', 'zeitraum', 'Gewünschter Zeitraum']
 ];
 
-function crmDaten(roh) {
+/** Baut die Anfrage für POST /api/v1/leads der Bonus-App. Unbekannte Felder lehnt sie ab. */
+function crmAnfrage(roh, anzahlFotos) {
+  let daten;
   try {
-    const daten = JSON.parse(roh);
-    return Object.fromEntries(CRM_FELDER
-      .filter(feld => ['string', 'number'].includes(typeof daten[feld]) && daten[feld] !== '')
-      .map(feld => [feld, typeof daten[feld] === 'number' ? daten[feld] : daten[feld].slice(0, 2000)]));
+    daten = Object(JSON.parse(roh));
   } catch {
-    return {};
+    daten = {};
   }
+  // Steuer- und unsichtbare Richtungszeichen lehnt die Bonus-App ab
+  const feld = (name, laenge) => [...(['string', 'number'].includes(typeof daten[name]) ? String(daten[name]) : '')
+    .toWellFormed()
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\0-\x08\x0b-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g, '')
+    .trim()].slice(0, laenge).join(''); // ganze Zeichen, damit kein Emoji zerteilt wird
+
+  const answers = CRM_ANTWORTEN
+    .map(([name, key, question]) => ({ key, question, answer: feld(name, 500) }))
+    .filter(({ answer }) => answer);
+  if (anzahlFotos) answers.push({ key: 'fotos', question: 'Fotos', answer: `${anzahlFotos}, siehe E-Mail` });
+
+  const email = feld('email', 160);
+  const emailGueltig = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (email && !emailGueltig) answers.push({ key: 'email-unklar', question: 'E-Mail (bitte prüfen)', answer: email });
+
+  const bestaetigt = feld('hinweisBestaetigt', 30);
+  return {
+    name: feld('name', 255) || undefined,
+    company: feld('firma', 255) || undefined,
+    phone: feld('telefon', 160) || undefined,
+    email: emailGueltig ? email : undefined,
+    message: feld('nachricht', 5000) || undefined,
+    answers,
+    source: { kind: 'form', label: 'Website-Formular' },
+    consent: {
+      label: 'Datenschutzhinweis im Formular',
+      text: feld('hinweis', 4000) || undefined,
+      accepted_at: /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(bestaetigt) ? bestaetigt : undefined
+    }
+  };
 }
 
 /** Übergibt die Anfrage an das CRM. Ein Fehler hält die E-Mail nie auf. */
@@ -56,7 +98,7 @@ async function anCrm(anfrage) {
     const antwortCrm = await fetch(CRM_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(CRM_TOKEN && { Authorization: `Bearer ${CRM_TOKEN}` }) },
-      body: JSON.stringify(anfrage),
+      body: JSON.stringify(anfrage), // lässt leere Felder (undefined) weg
       redirect: 'error',
       signal: AbortSignal.timeout(8000)
     });
@@ -98,14 +140,7 @@ export async function POST(request) {
   const fotos = await Promise.all(dateien.map(async d => Buffer.from(await d.arrayBuffer())));
   if (!fotos.every(istJpeg)) return antwort(400, 'fotos');
 
-  const crmFehlt = process.env.CRM_WEBHOOK_URL && !(await anCrm({
-    id: crypto.randomUUID(),
-    eingang: new Date().toISOString(),
-    quelle: 'Website-Formular',
-    ...crmDaten(form.get('daten')),
-    anzahlFotos: fotos.length,
-    text
-  }));
+  const crmFehlt = process.env.CRM_WEBHOOK_URL && !(await anCrm(crmAnfrage(form.get('daten'), fotos.length)));
 
   const port = Number(SMTP_PORT) || 465;
   const transport = nodemailer.createTransport({

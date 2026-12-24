@@ -284,9 +284,14 @@ document.addEventListener('DOMContentLoaded', function() {
       name: value('name'),
       telefon: value('telefon'),
       email: value('email'),
-      nachricht: value('nachricht')
+      nachricht: value('nachricht'),
+      hinweis: $('dsgvo').labels[0].textContent,
+      hinweisBestaetigt
     };
   }
+
+  let hinweisBestaetigt = '';
+  $('dsgvo').addEventListener('change', () => { hinweisBestaetigt = new Date().toISOString(); });
 
   // --- Fotos: im Browser verkleinern, damit sie auch bei schwachem Netz durchgehen ---
   const MAX_FOTOS = 5;
