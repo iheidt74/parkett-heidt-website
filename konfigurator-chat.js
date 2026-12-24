@@ -13,19 +13,27 @@
  *   werte  Vorschläge zum Antippen bei Zahlen
  *   fotos  Fotofeld des Formulars, wird für diese Frage in den Chat geholt
  */
+const textVon = (id) => () => document.getElementById(id).textContent;
+
 const FRAGEN = [
   { step: 'arbeiten', feld: 'arbeiten', pflicht: true, frage: 'Was sollen wir für Sie machen?' },
   { step: 'details', feld: 'versiegelung', frage: 'Was soll nach dem Schleifen auf den Boden?',
     hilfe: 'Lack ist am pflegeleichtesten. Öl wirkt natürlich und lässt sich stellenweise ausbessern. Hartwachs ist Öl mit Wachs: natürlich im Aussehen und wasserabweisend.' },
   { step: 'details', feld: 'lackart', frage: 'Welcher Lack soll es sein?',
     hilfe: 'Wenn Sie unsicher sind, wählen Sie „Weiß ich noch nicht“. Wir beraten Sie vor Ort.' },
-  { step: 'boden', feld: 'bodenart', pflicht: 'bodenReq', frage: () => document.getElementById('bodenFrage').textContent,
+  { step: 'boden', feld: 'bodenVorhanden', pflicht: 'vorhandenReq', frage: textVon('vorhandenFrage'),
+    hilfe: 'Landhausdielen sind lange, breite Bretter. Stabparkett besteht aus kurzen Stäben, oft im Fischgrätmuster.' },
+  { step: 'boden', feld: 'bodenart', pflicht: true, frage: 'Welcher Boden soll verlegt werden?',
     hilfe: 'Landhausdielen sind lange, breite Bretter. Stabparkett besteht aus kurzen Stäben, oft im Fischgrätmuster. Wenn Sie unsicher sind, wählen Sie „Weiß ich noch nicht“.' },
+  { step: 'boden', feld: 'treppeMaterial', frage: 'Woraus ist die Treppe heute?' },
+  { step: 'boden', id: 'treppeStufen', frage: 'Wie viele Stufen hat die Treppe?' },
   { step: 'boden', id: 'flaeche', pflicht: 'flaecheReq', einheit: 'm²', werte: [20, 40, 60, 80, 100], frage: 'Wie groß ist die Fläche ungefähr?',
     hilfe: 'Eine grobe Schätzung reicht, wir messen vor Ort nach.' },
+  { step: 'boden', id: 'flaecheVerlegen', einheit: 'm²', frage: 'Wie viel davon soll neu verlegt werden?' },
   { step: 'boden', id: 'raeume', werte: [1, 2, 3, 4, 5], frage: 'Wie viele Räume sind es?' },
-  { step: 'details', feld: 'holzart', frage: 'Welche Holzart?' },
-  { step: 'details', feld: 'zustand', frage: 'In welchem Zustand ist der Boden?' },
+  { step: 'details', feld: 'holzart', frage: textVon('holzFrage') },
+  { step: 'details', feld: 'zustand', frage: 'In welchem Zustand ist der vorhandene Boden?' },
+  { step: 'details', feld: 'nachoelen', frage: 'Soll der Holzboden auch nachgeölt werden?' },
   { step: 'details', feld: 'altbodenRaus', frage: 'Muss der alte Boden raus?' },
   { step: 'details', feld: 'bodenGekauft', frage: 'Haben Sie den neuen Boden schon?' },
   { step: 'details', feld: 'fussleistenDazu', frage: 'Sollen wir auch die Fußleisten machen?' },
@@ -47,7 +55,7 @@ const FRAGEN = [
 // Dritter Eintrag, falls vorhanden: Seite mit mehr Informationen.
 const ANTWORTEN = [
   ['Lack, Öl oder Hartwachs?', 'Lack ist am pflegeleichtesten, lässt sich aber kaum stellenweise ausbessern. Öl und Hartwachs wirken natürlicher und lassen sich ausbessern, brauchen dafür regelmäßig Pflege.', '/parkett-oberflaechen.html'],
-  ['Schleifen oder austauschen?', 'Oft reicht Schleifen. Massivparkett lässt sich 5 bis 8 Mal abschleifen, Fertigparkett 1 bis 2 Mal. Ein Austausch kommt eher infrage, wenn die Holzschicht zu dünn oder der Boden stark beschädigt ist. Das prüfen wir kostenlos vor Ort.'],
+  ['Schleifen oder austauschen?', 'Bei Holzböden reicht oft Schleifen. Laminat und Vinyl lassen sich nicht schleifen, sie werden ausgetauscht. Massivparkett lässt sich 5 bis 8 Mal abschleifen, Fertigparkett 1 bis 2 Mal. Ein Austausch kommt eher infrage, wenn die Holzschicht zu dünn oder der Boden stark beschädigt ist. Das prüfen wir kostenlos vor Ort.'],
   ['Wie lange dauert das Schleifen?', 'In der Regel 1 bis 2 Tage pro Raum. Dazu kommt die Trocknungszeit von Lack oder Öl.'],
   ['Wie lange dauert das Verlegen?', 'Bei Parkett meist 1 bis 3 Tage pro Raum, je nach Größe und Muster. Dazu kommen Trocknungszeiten.'],
   ['Wie stark staubt es?', 'Wenig. Unsere Absaugung entfernt bis zu 99 % des Schleifstaubs.'],
@@ -144,7 +152,7 @@ export function erstelleChat(formular) {
 
   function auswahl(f) {
     const liste = neu('div', 'chat-auswahl');
-    const karten = [...grid(f).querySelectorAll('[data-value]')];
+    const karten = [...grid(f).querySelectorAll('[data-value]:not([hidden])')];
     const mehrere = mehrfach(f);
     const weiterKnopf = neu('button', 'chat-weiter', 'Weiter');
     const gewaehlt = () => [].concat(formular.data[f.feld] || []);

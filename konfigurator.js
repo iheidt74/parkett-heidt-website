@@ -23,14 +23,39 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // --- Welche Fragen sind gerade nötig? ---
   const nurFussleisten = () => has('arbeiten', 'sockelleisten') && data.arbeiten.length === 1;
-  const fussleistenAnbieten = () => !has('arbeiten', 'sockelleisten') && (has('arbeiten', 'verlegen') || has('arbeiten', 'schleifen'));
+  const fussleistenAnbieten = () => !has('arbeiten', 'sockelleisten') && (verlegen() || schleifen());
   const mitFussleisten = () => has('arbeiten', 'sockelleisten') || (fussleistenAnbieten() && data.fussleistenDazu === 'ja');
-  const flaecheFreiwillig = () => (data.arbeiten || []).every(a => ['treppe', 'beratung', 'sockelleisten'].includes(a));
+  const verlegen = () => has('arbeiten', 'verlegen');
+  const schleifen = () => has('arbeiten', 'schleifen');
+  // Neuer und vorhandener Boden sind getrennte Fragen: Verlegen betrifft den neuen, der Rest den vorhandenen
+  const amBestand = () => ['schleifen', 'reparatur', 'pflege'].some(a => has('arbeiten', a));
+  const beides = () => verlegen() && amBestand();
+  const vorhandenFragen = () => amBestand() || (has('arbeiten', 'beratung') && !verlegen());
+  // Eine Treppe misst man in Stufen, Fußleisten in Metern
+  const flaecheFragen = () => (data.arbeiten || []).some(a => !['treppe', 'sockelleisten'].includes(a));
+  // Bei Schleifen und Treppe zusammen kann auch nur die Treppe gemeint sein
+  const flaecheNoetig = () => verlegen() || (schleifen() && !has('arbeiten', 'treppe'));
+  const vorhandenNoetig = () => amBestand() && !(schleifen() && has('arbeiten', 'treppe'));
   const aufzugFragen = () => !['', 'eg', 'keller'].includes(value('etage'));
-  // Zusatzfragen gibt es nur, wenn am Boden selbst gearbeitet wird
-  const zustandFragen = () => ['schleifen', 'reparatur', 'pflege'].some(a => has('arbeiten', a));
-  const details = () => has('arbeiten', 'verlegen') || zustandFragen();
-  const holzFragen = () => details() && ['landhausdielen', 'massivholzdielen', 'stabparkett'].some(b => has('bodenart', b));
+  const details = () => verlegen() || amBestand();
+  const HOLZ = ['landhausdielen', 'massivholzdielen', 'stabparkett', 'holz'];
+  const holzVorhanden = () => schleifen() || (amBestand() && HOLZ.some(b => has('bodenVorhanden', b)));
+  const holzNeu = () => verlegen() && HOLZ.some(b => has('bodenart', b));
+  const holzFragen = () => holzVorhanden() || holzNeu();
+  const nachoelenFragen = () => has('arbeiten', 'pflege') && !schleifen() && holzVorhanden();
+  // Nur Holz lässt sich schleifen. „Anderes“ heißt dann „Anderer Holzboden“.
+  const passtZurArbeit = (boden) => (schleifen() ? !['vinyl', 'laminat', 'anderes'].includes(boden) : boden !== 'holz');
+
+  function vorhandenText() {
+    const arbeiten = ['schleifen', 'reparatur', 'pflege'].filter(a => has('arbeiten', a));
+    if (!arbeiten.length) return 'Um welchen Boden geht es?';
+    if (arbeiten.length > 1) return schleifen() ? 'Welchen Holzboden haben Sie?' : 'Welchen Boden haben Sie?';
+    return {
+      schleifen: 'Welcher Holzboden soll geschliffen werden?',
+      reparatur: 'Welcher Boden soll repariert werden?',
+      pflege: 'Welcher Boden soll gereinigt werden?'
+    }[arbeiten[0]];
+  }
 
   // Datumsfelder liefern JJJJ-MM-TT, das lässt sich direkt als Text vergleichen
   const heute = () => {
@@ -53,22 +78,35 @@ document.addEventListener('DOMContentLoaded', function() {
   // Grobe Schätzung: quadratische Räume plus 10 %, je Raum eine Tür abgezogen
   function geschaetzteMeter() {
     const flaeche = Number(value('flaeche'));
-    if (nurFussleisten() || !(flaeche > 0)) return 0;
+    if (!flaecheFragen() || !(flaeche > 0)) return 0;
     const raeume = Math.max(1, Number(value('raeume')) || 1);
     return Math.max(1, Math.round(4 * Math.sqrt(flaeche * raeume) * 1.1 - 0.9 * raeume));
   }
 
-  const lackFrage = () => has('arbeiten', 'schleifen') && data.versiegelung === 'lack';
+  const lackFrage = () => schleifen() && data.versiegelung === 'lack';
 
   function refresh() {
-    $('flaecheReq').hidden = $('bodenReq').hidden = flaecheFreiwillig();
-    $('bodenFrage').textContent = has('arbeiten', 'verlegen') ? 'Welcher Boden soll verlegt werden?' : 'Welchen Boden haben Sie?';
+    // Böden, die nicht zur Arbeit passen, verschwinden samt Auswahl
+    const vorhandene = [...document.querySelectorAll('[data-field="bodenVorhanden"] .option-card')];
+    vorhandene.forEach(k => { k.hidden = !passtZurArbeit(k.dataset.value); });
+    data.bodenVorhanden = (data.bodenVorhanden || []).filter(passtZurArbeit);
+    mark(vorhandene, k => data.bodenVorhanden.includes(k.dataset.value));
+
+    $('flaecheReq').hidden = !flaecheNoetig();
+    $('vorhandenReq').hidden = !vorhandenNoetig();
+    $('vorhandenFrage').textContent = vorhandenText();
+    $('holzFrage').textContent = !holzVorhanden() ? 'Welche Holzart wünschen Sie?' : beides() ? 'Welche Holzart hat der vorhandene Boden?' : 'Welche Holzart ist es?';
     const sichtbar = {
-      verlegen: has('arbeiten', 'verlegen'),
-      schleifen: has('arbeiten', 'schleifen'),
+      verlegen: verlegen(),
+      schleifen: schleifen(),
+      vorhanden: vorhandenFragen(),
+      beides: beides(),
+      treppe: has('arbeiten', 'treppe'),
+      flaeche: flaecheFragen(),
+      nachoelen: nachoelenFragen(),
       lack: lackFrage(),
       holz: holzFragen(),
-      zustand: zustandFragen(),
+      zustand: amBestand(),
       fussleistenFrage: fussleistenAnbieten(),
       neu: has('flArbeiten', 'neu'),
       zeitraum: data.zeitrahmen === 'zeitraum'
@@ -187,9 +225,11 @@ document.addEventListener('DOMContentLoaded', function() {
       case 'arbeiten':
         return data.arbeiten.length > 0 ? null : ['Bitte wählen Sie mindestens eine Arbeitsart.'];
       case 'boden':
-        if (flaecheFreiwillig()) return null;
-        if (!(data.bodenart || []).length) return ['Bitte wählen Sie mindestens einen Bodenbelag.'];
-        return Number(value('flaeche')) > 0 ? null : ['Bitte geben Sie die Gesamtfläche an.', 'flaeche'];
+        if (vorhandenNoetig() && !data.bodenVorhanden.length) return ['Bitte wählen Sie den vorhandenen Boden aus.'];
+        if (verlegen() && !(data.bodenart || []).length) return ['Bitte wählen Sie den neuen Boden aus.'];
+        if (flaecheNoetig() && !(Number(value('flaeche')) > 0)) return ['Bitte geben Sie die Gesamtfläche an.', 'flaeche'];
+        if (beides() && Number(value('flaecheVerlegen')) > Number(value('flaeche'))) return ['Die neu zu verlegende Fläche ist größer als die Gesamtfläche.', 'flaecheVerlegen'];
+        return null;
       case 'fussleisten':
         if (!(data.flArbeiten || []).length) return ['Bitte wählen Sie, was mit den Fußleisten passieren soll.'];
         return null;
@@ -240,28 +280,36 @@ document.addEventListener('DOMContentLoaded', function() {
       .map(c => c.textContent.trim()).join(', ');
   }
 
+  // Beim Verlegen der neue Boden, sonst der vorhandene
+  const bodenLabel = () => (verlegen() ? label('bodenart') : vorhandenFragen() ? label('bodenVorhanden') : '');
+  const holzLabel = () => label('holzart') && label('holzart') + (beides() ? ` (${holzVorhanden() ? 'vorhandener' : 'neuer'} Boden)` : '');
+
   function section(title, rows) {
     const lines = rows.filter(row => row && row[1]).map(([name, text]) => `${name}: ${text}`);
     return lines.length ? [title.toUpperCase(), ...lines, ''] : [];
   }
 
   function buildText() {
-    const mitBoden = steps().includes('boden');
-    const verlegen = has('arbeiten', 'verlegen');
     const neu = has('flArbeiten', 'neu');
     const einheit = (id, unit) => value(id) && `${value(id)} ${unit}`.trim();
     return [
       ...section('Auftrag', [
         ['Arbeiten', label('arbeiten')],
-        mitBoden && ['Boden', label('bodenart')],
-        holzFragen() && ['Holzart', label('holzart')],
-        zustandFragen() && ['Zustand', label('zustand')],
-        mitBoden && ['Fläche', einheit('flaeche', 'm²')],
-        mitBoden && ['Räume', value('raeume')],
-        verlegen && ['Alter Boden raus', label('altbodenRaus')],
-        verlegen && ['Neuer Boden vorhanden', label('bodenGekauft')],
-        has('arbeiten', 'schleifen') && ['Oberfläche', label('versiegelung')],
+        ...(beides()
+          ? [['Vorhandener Boden', label('bodenVorhanden')], ['Neuer Boden', label('bodenart')]]
+          : [['Boden', bodenLabel()]]),
+        holzFragen() && ['Holzart', holzLabel()],
+        amBestand() && ['Zustand', label('zustand')],
+        nachoelenFragen() && ['Nachölen', label('nachoelen')],
+        flaecheFragen() && ['Fläche', einheit('flaeche', 'm²')],
+        beides() && ['Davon neu verlegen', einheit('flaecheVerlegen', 'm²')],
+        flaecheFragen() && ['Räume', value('raeume')],
+        verlegen() && ['Alter Boden raus', label('altbodenRaus')],
+        verlegen() && ['Neuer Boden vorhanden', label('bodenGekauft')],
+        schleifen() && ['Oberfläche', label('versiegelung')],
         lackFrage() && ['Lack', label('lackart')],
+        has('arbeiten', 'treppe') && ['Treppe heute', label('treppeMaterial')],
+        has('arbeiten', 'treppe') && ['Stufen', value('treppeStufen')],
         fussleistenAnbieten() && ['Fußleisten dazu', label('fussleistenDazu')]
       ]),
       ...(mitFussleisten() ? section('Fußleisten', [
@@ -287,19 +335,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // --- Dieselben Angaben als einzelne Felder, für die Übergabe an ein CRM ---
   function buildDaten() {
-    const mitBoden = steps().includes('boden');
-    const verlegen = has('arbeiten', 'verlegen');
     const neu = has('flArbeiten', 'neu');
     return {
       arbeiten: label('arbeiten'),
-      boden: mitBoden ? label('bodenart') : '',
-      holzart: holzFragen() ? label('holzart') : '',
-      zustand: zustandFragen() ? label('zustand') : '',
-      flaecheM2: mitBoden && Number(value('flaeche')) || '',
-      raeume: mitBoden && Number(value('raeume')) || '',
-      alterBodenRaus: verlegen ? label('altbodenRaus') : '',
-      neuerBodenVorhanden: verlegen ? label('bodenGekauft') : '',
-      versiegelung: has('arbeiten', 'schleifen') ? label('versiegelung') : '',
+      boden: bodenLabel(),
+      bodenVorhanden: beides() ? label('bodenVorhanden') : '',
+      holzart: holzFragen() ? holzLabel() : '',
+      zustand: amBestand() ? label('zustand') : '',
+      nachoelen: nachoelenFragen() ? label('nachoelen') : '',
+      flaecheM2: flaecheFragen() && Number(value('flaeche')) || '',
+      flaecheVerlegenM2: beides() && Number(value('flaecheVerlegen')) || '',
+      raeume: flaecheFragen() && Number(value('raeume')) || '',
+      treppeMaterial: has('arbeiten', 'treppe') ? label('treppeMaterial') : '',
+      treppeStufen: has('arbeiten', 'treppe') && Number(value('treppeStufen')) || '',
+      alterBodenRaus: verlegen() ? label('altbodenRaus') : '',
+      neuerBodenVorhanden: verlegen() ? label('bodenGekauft') : '',
+      versiegelung: schleifen() ? label('versiegelung') : '',
       lackart: lackFrage() ? label('lackart') : '',
       fussleisten: mitFussleisten() ? label('flArbeiten') : '',
       fussleistenMeter: mitFussleisten() && Number(value('flMeter')) || '',
