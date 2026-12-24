@@ -300,33 +300,6 @@
   color: white;
 }
 
-/* --- Communication Channel Selector --- */
-.channel-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-sm);
-  max-width: 300px;
-  margin-bottom: var(--space-sm);
-}
-
-.channel-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.75rem;
-  border: 2px solid var(--color-border);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  background: var(--color-bg-alt);
-}
-
-.channel-card:hover { border-color: var(--color-primary-light); }
-.channel-card.selected { border-color: var(--color-primary); background: rgba(217,72,15,0.06); }
-
-.channel-card i { font-size: 1.5rem; margin-bottom: 0.25rem; }
-.channel-card span { font-size: 0.82rem; font-weight: 500; }
-
 /* --- DSGVO Checkbox --- */
 .dsgvo-check {
   display: flex;
@@ -461,7 +434,6 @@
   .option-card span { font-size: 0.8rem; }
   .konfig-header h1 { font-size: 1.5rem; }
   .konfig-nav .btn { min-width: 110px; font-size: 0.9rem; padding: 0.75rem 1rem; }
-  .channel-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Abschluss: Anfrage über WhatsApp, E-Mail oder Telefon senden */
@@ -477,9 +449,7 @@
 
 /* Folgefragen und Bedienung per Tastatur */
 .konfig-wrapper [hidden] { display: none !important; }
-.option-card:focus-visible, .channel-card:focus-visible, .konfig-estimate:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
-.konfig-check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
-.konfig-check input { width: 20px; height: 20px; accent-color: var(--color-primary); }
+.option-card:focus-visible, .konfig-estimate:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 .konfig-estimate { display: block; min-height: 44px; margin-bottom: 0.5rem; padding: 0.5rem 1rem; border: 2px solid var(--color-primary); border-radius: 8px; background: transparent; color: var(--color-primary-dark); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .konfig-wrapper { scroll-margin-top: 88px; }
 .konfig-field input[type="date"] { min-height: 52px; }
@@ -495,3 +465,24 @@
 .option-card--text span { font-size: 0.95rem; font-weight: 600; }
 .option-card--text.selected::after { width: 18px; height: 18px; top: 6px; right: 6px; font-size: 0.6rem; }
 @media (min-width: 601px) { .option-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+
+/* Kurze Textantworten nebeneinander */
+@media (min-width: 601px) { .option-grid.compact { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+
+/* Fotos zur Anfrage: das Dateifeld bleibt für Tastatur und Vorlesehilfe erreichbar */
+.konfig-field { position: relative; }
+.konfig-field .foto-input { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; }
+.konfig-field .foto-button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 48px; margin: 0.4rem 0 0; padding: 0.6rem 1.25rem; border: 2px dashed var(--color-primary); border-radius: 8px; color: var(--color-primary-dark); font-weight: 600; cursor: pointer; }
+.foto-input:focus-visible + .foto-button { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.foto-input:disabled + .foto-button { opacity: 0.5; cursor: default; }
+.foto-liste { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.foto-liste:empty { display: none; }
+.foto-liste li { position: relative; width: 84px; height: 84px; }
+.foto-liste img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--color-border); }
+.foto-liste button { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border: 2px solid #fff; border-radius: 50%; background: #333; color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.konfig-falle { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.konfig-alternative { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 48px; margin-top: 0.75rem; border: 0; background: transparent; color: var(--color-text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.konfig-alternative i { color: #1b8f49; }
+.konfig-nav .btn:disabled, .konfig-alternative:disabled { opacity: 0.6; cursor: default; }
+.konfig-success h2:focus { outline: none; }
+.konfig-step .konfig-question + .field-row, .konfig-step .konfig-question + .toggle-group { margin-top: 0.75rem; }
