@@ -73,8 +73,8 @@
 }
 
 @keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateX(30px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* --- Question Labels --- */
@@ -132,8 +132,8 @@
 
 .option-card.selected {
   border-color: var(--color-primary);
-  background: linear-gradient(135deg, rgba(139,90,43,0.06), rgba(176,125,71,0.1));
-  box-shadow: 0 0 0 3px rgba(139,90,43,0.15);
+  background: linear-gradient(135deg, rgba(217,72,15,0.06), rgba(255,155,107,0.1));
+  box-shadow: 0 0 0 3px rgba(217,72,15,0.15);
 }
 
 .option-card.selected::after {
@@ -176,11 +176,6 @@
   font-weight: 500;
   color: var(--color-text);
   line-height: 1.3;
-}
-
-/* Smaller option cards for timeline etc. */
-.option-grid.compact {
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
 }
 
 /* Binary yes/no cards */
@@ -230,7 +225,7 @@
 .konfig-field textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(139,90,43,0.15);
+  box-shadow: 0 0 0 3px rgba(217,72,15,0.15);
 }
 
 .konfig-field input.error,
@@ -304,127 +299,6 @@
   background: var(--color-primary);
   color: white;
 }
-
-/* --- File Upload Zone --- */
-.upload-zone {
-  border: 2px dashed var(--color-border);
-  border-radius: 12px;
-  padding: var(--space-md);
-  text-align: center;
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  background: var(--color-bg-alt);
-  margin-bottom: var(--space-sm);
-}
-
-.upload-zone:hover,
-.upload-zone.dragover {
-  border-color: var(--color-primary);
-  background: rgba(139,90,43,0.04);
-}
-
-.upload-zone i {
-  font-size: 2.5rem;
-  color: var(--color-primary-light);
-  margin-bottom: 0.5rem;
-}
-
-.upload-zone p {
-  margin-bottom: 0.25rem;
-  color: var(--color-text-light);
-}
-
-.upload-zone .upload-btn {
-  display: inline-block;
-  padding: 0.5rem 1.25rem;
-  background: var(--color-primary);
-  color: white;
-  border-radius: 6px;
-  font-weight: 500;
-  margin-top: 0.5rem;
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.upload-zone .upload-btn:hover {
-  background: var(--color-primary-dark);
-}
-
-.upload-hint {
-  font-size: 0.82rem;
-  color: var(--color-text-light);
-  margin-bottom: var(--space-sm);
-}
-
-.file-list {
-  list-style: none;
-  margin-bottom: var(--space-sm);
-}
-
-.file-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0.75rem;
-  background: var(--color-bg);
-  border-radius: 6px;
-  margin-bottom: 0.35rem;
-  font-size: 0.9rem;
-}
-
-.file-list li .file-remove {
-  background: none;
-  border: none;
-  color: #e74c3c;
-  cursor: pointer;
-  font-size: 1rem;
-  padding: 0.25rem;
-}
-
-/* WhatsApp Hint */
-.whatsapp-hint {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: #dcf8c6;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  color: #333;
-  margin-bottom: var(--space-sm);
-}
-
-.whatsapp-hint i {
-  color: #25d366;
-  font-size: 1.25rem;
-}
-
-/* --- Communication Channel Selector --- */
-.channel-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-sm);
-  max-width: 360px;
-  margin-bottom: var(--space-sm);
-}
-
-.channel-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.75rem;
-  border: 2px solid var(--color-border);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  background: var(--color-bg-alt);
-}
-
-.channel-card:hover { border-color: var(--color-primary-light); }
-.channel-card.selected { border-color: var(--color-primary); background: rgba(139,90,43,0.06); }
-
-.channel-card i { font-size: 1.5rem; margin-bottom: 0.25rem; }
-.channel-card span { font-size: 0.82rem; font-weight: 500; }
 
 /* --- DSGVO Checkbox --- */
 .dsgvo-check {
@@ -560,5 +434,135 @@
   .option-card span { font-size: 0.8rem; }
   .konfig-header h1 { font-size: 1.5rem; }
   .konfig-nav .btn { min-width: 110px; font-size: 0.9rem; padding: 0.75rem 1rem; }
-  .channel-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Abschluss: Anfrage über WhatsApp, E-Mail oder Telefon senden */
+.send-actions { display: flex; flex-direction: column; gap: 0.75rem; max-width: 420px; margin: 1.5rem auto; }
+.btn-send { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 52px; padding: 0.75rem 1.25rem; border: 2px solid var(--color-border); border-radius: 10px; background: #fff; color: var(--color-text); font-weight: 600; }
+.btn-send:hover { border-color: var(--color-primary); }
+.btn-send.btn-send-primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; font-size: 1.1rem; }
+.btn-send.btn-send-primary:hover { background: var(--color-primary-dark); border-color: var(--color-primary-dark); }
+.send-summary { max-width: 520px; margin: 0 auto 1.5rem; text-align: left; }
+.send-summary summary { cursor: pointer; font-weight: 600; padding: 0.75rem 0; text-align: center; }
+.send-summary pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 0.9rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 8px; padding: 1rem; margin: 0; }
+.send-home { display: inline-block; padding: 0.75rem; text-decoration: underline; color: var(--color-text-light); }
+
+/* Folgefragen und Bedienung per Tastatur */
+.konfig-wrapper [hidden] { display: none !important; }
+.option-card:focus-visible, .konfig-estimate:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.konfig-estimate { display: block; min-height: 44px; margin-bottom: 0.5rem; padding: 0.5rem 1rem; border: 2px solid var(--color-primary); border-radius: 8px; background: transparent; color: var(--color-primary-dark); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.konfig-wrapper { scroll-margin-top: 88px; }
+.konfig-field input[type="date"] { min-height: 52px; }
+.konfig-step .option-grid { margin-top: 0.6rem; }
+.konfig-step .konfig-hint + .field-row { margin-top: 0.6rem; }
+
+/* Links zu den Erklärungen, öffnen ein kleines Fenster (konfigurator-erklaerung.js) */
+.konfig-step .konfig-erklaerung { margin: 0 0 1.25rem; color: var(--color-text-light); font-size: 0.92rem; line-height: 1.45; }
+.konfig-erklaerung a { display: inline-block; margin-right: 0.9rem; padding: 0.6rem 0; }
+.konfig-erklaerung a, .chat-blase a { color: var(--color-primary-dark); font-weight: 600; text-decoration: underline; }
+
+.erklaer-fenster { width: min(480px, calc(100vw - 32px)); max-height: min(80vh, 720px); margin: auto; padding: 0; border: 0; border-radius: 16px; background: #fff; color: var(--color-text); box-shadow: 0 18px 50px rgba(0,0,0,0.3); }
+.erklaer-fenster[open] { display: flex; flex-direction: column; }
+.erklaer-fenster::backdrop { background: rgba(0,0,0,0.5); }
+.erklaer-inhalt { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.25rem; line-height: 1.5; }
+.erklaer-inhalt:focus { outline: none; }
+.erklaer-inhalt .sp-variante { padding: 0; border: 0; }
+.erklaer-inhalt .sp-variante + .sp-variante { margin-top: 1.75rem; }
+.erklaer-inhalt .sp-variante img { aspect-ratio: 16 / 9; }
+/* Am Handy zählt der Text: Das Bild steht schon auf der Karte, ohne es passt alles ohne Scrollen */
+@media (max-width: 600px) { .erklaer-inhalt .sp-variante img { display: none; } }
+.erklaer-zu { flex: none; min-height: 48px; margin: 0.75rem 1.25rem 1.25rem; border: 0; border-radius: 8px; background: var(--color-primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.erklaer-zu:hover { background: var(--color-primary-dark); }
+
+/* Antwortkarten mit Bild, kurze Antworten nur mit Text */
+.option-card.option-card--bild { justify-content: flex-start; padding: 0; overflow: hidden; }
+.option-card--bild img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.option-card--bild span { display: flex; flex: 1; align-items: center; justify-content: center; padding: 0.6rem 0.5rem; font-size: 0.92rem; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
+.option-card--bild.selected::after { border: 2px solid #fff; box-sizing: content-box; }
+.option-card.option-card--text { min-height: 56px; padding: 0.75rem 0.4rem; }
+.option-card--text span { font-size: 0.95rem; font-weight: 600; }
+.option-card--text.selected::after { width: 18px; height: 18px; top: 6px; right: 6px; font-size: 0.6rem; }
+@media (min-width: 601px) { .option-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+
+/* Kurze Textantworten nebeneinander */
+@media (min-width: 601px) { .option-grid.compact { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+
+/* Fotos zur Anfrage: das Dateifeld bleibt für Tastatur und Vorlesehilfe erreichbar */
+.konfig-field { position: relative; }
+.konfig-field .foto-input { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; overflow: hidden; }
+.konfig-field .foto-button { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 48px; margin: 0.4rem 0 0; padding: 0.6rem 1.25rem; border: 2px dashed var(--color-primary); border-radius: 8px; color: var(--color-primary-dark); font-weight: 600; cursor: pointer; }
+.foto-input:focus-visible + .foto-button { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.foto-input:disabled + .foto-button { opacity: 0.5; cursor: default; }
+.foto-liste { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.foto-liste:empty { display: none; }
+.foto-liste li { position: relative; width: 84px; height: 84px; }
+.foto-liste img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--color-border); }
+.foto-liste button { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border: 2px solid #fff; border-radius: 50%; background: #333; color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.konfig-falle { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.konfig-alternative { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 48px; margin-top: 0.75rem; border: 0; background: transparent; color: var(--color-text); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.konfig-alternative i { color: #1b8f49; }
+.konfig-nav .btn:disabled, .konfig-alternative:disabled { opacity: 0.6; cursor: default; }
+.konfig-success h2:focus { outline: none; }
+.konfig-step .konfig-question + .field-row, .konfig-step .konfig-question + .toggle-group { margin-top: 0.75rem; }
+
+/* Umschalter: Formular oder Chat */
+.konfig-modus { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; max-width: 560px; margin: 0 auto var(--space-md); }
+.konfig-modus button { min-height: 52px; padding: 0.6rem 0.75rem; border: 2px solid var(--color-border); border-radius: 10px; background: #fff; color: var(--color-text); font: inherit; font-size: 0.95rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
+.konfig-modus button i { margin-right: 0.35rem; color: var(--color-primary); }
+.konfig-modus button:hover { border-color: var(--color-primary); }
+.konfig-modus button[aria-pressed="true"] { border-color: var(--color-primary); background: rgba(217,72,15,0.08); }
+.konfig-wrapper:is([data-aktuell="gesendet"], [data-aktuell="selbst-senden"]) .konfig-modus { display: none; }
+
+/* Chat: bleibt über den Kontaktdaten stehen */
+.konfig-wrapper[data-modus="chat"][data-aktuell="kontakt"] [data-step="chat"] { display: block; animation: none; }
+:is(.konfig-wrapper[data-aktuell="kontakt"], .konfig-wrapper[data-aktuell="gesendet"], .konfig-wrapper[data-aktuell="selbst-senden"]) .konfig-hilfe { display: none; }
+.konfig-wrapper[data-modus="chat"] [data-step="kontakt"] > .konfig-question { display: none; }
+.konfig-step .chat-blase { width: fit-content; max-width: min(85%, 560px); margin: 0 0 0.6rem; padding: 0.75rem 1rem; border-radius: 16px 16px 16px 4px; background: var(--color-bg-soft); color: var(--color-text); line-height: 1.45; overflow-wrap: anywhere; }
+.chat-blase:focus { outline: none; }
+.chat-paar, #chatFrage { scroll-margin-top: 170px; }
+.chat-paar { margin-top: 1.25rem; }
+.konfig-step #chatVerlauf > .chat-blase { margin: 1.25rem 0; }
+.chat-antwort { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+.konfig-step .chat-antwort .chat-blase--kunde { margin: 0; border-radius: 16px 16px 4px 16px; background: var(--color-primary-dark); color: #fff; }
+.chat-aendern, .chat-ueberspringen { min-height: 44px; padding: 0 0.5rem; border: 0; background: transparent; color: var(--color-text-light); font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
+.chat-ueberspringen { display: block; margin-top: 0.5rem; }
+.konfig-step .chat-hinweis { max-width: 560px; margin: 0 0 0.75rem; color: var(--color-text-light); font-size: 0.92rem; line-height: 1.45; }
+.chat-auswahl { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.9rem; }
+.chat-auswahl--bild { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.chat-wahl { min-height: 48px; padding: 0.6rem 1.1rem; border: 2px solid var(--color-primary); border-radius: 24px; background: #fff; color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; }
+.chat-wahl:hover { background: rgba(217,72,15,0.08); }
+.chat-wahl--bild { display: flex; flex-direction: column; padding: 0; overflow: hidden; border-color: var(--color-border); border-radius: 12px; }
+.chat-wahl--bild:hover { border-color: var(--color-primary); }
+.chat-wahl--bild img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.chat-wahl--bild span { display: flex; flex: 1; align-items: center; justify-content: center; width: 100%; padding: 0.5rem; font-size: 0.9rem; line-height: 1.25; }
+.chat-wahl[aria-pressed="true"] { border-color: var(--color-primary); background: rgba(217,72,15,0.12); box-shadow: 0 0 0 2px var(--color-primary); }
+.chat-eingabe { display: flex; align-items: center; gap: 0.6rem; max-width: 420px; }
+.chat-eingabe input { flex: 1; min-width: 0; min-height: 48px; padding: 0.6rem 1rem; border: 2px solid var(--color-border); border-radius: 8px; background: #fff; color: var(--color-text); font: inherit; font-size: 1rem; }
+.chat-eingabe input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(217,72,15,0.15); }
+.chat-weiter { min-height: 48px; padding: 0.6rem 1.5rem; border: 0; border-radius: 8px; background: var(--color-primary); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.chat-weiter:hover { background: var(--color-primary-dark); }
+.chat-weiter:disabled { opacity: 0.5; cursor: default; }
+.konfig-step .chat-fehler { min-height: 1.4em; margin: 0.4rem 0 0; color: #b3261e; font-size: 0.92rem; font-weight: 600; }
+.chat-fehler:empty { display: none; }
+.konfig-hilfe { margin: 1rem 0 0; color: var(--color-text-light); font-size: 0.92rem; }
+.konfig-hilfe :is(a, button) { display: inline-block; padding: 0.6rem 0; border: 0; background: none; color: var(--color-primary-dark); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+/* Am Handy verdeckt der schwebende Knopf Fragen und Antworten. WhatsApp steht dort in der Zeile darüber. */
+@media (max-width: 768px) { body.home-v2 .wa-fab { display: none; } body.home-v2 .wa-panel { bottom: 12px; } }
+:is(.konfig-modus button, .chat-wahl, .chat-weiter, .chat-aendern, .chat-ueberspringen):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+@media (max-width: 600px) { .chat-auswahl--bild { grid-template-columns: repeat(2, 1fr); } }
+.konfig-wrapper[data-modus="chat"] [data-step="kontakt"] #fotoFeld { display: none; }
+.chat-paar #fotoFeld > label:not(.foto-button) { display: none; }
+.chat-paar #fotoFeld { margin-bottom: 0.9rem; }
+.chat-fragen { max-width: 620px; margin-top: 2rem; padding: 0 1rem; border: 1px solid var(--color-border); border-radius: 12px; }
+.chat-fragen summary { padding: 0.9rem 0; font-weight: 600; cursor: pointer; }
+.chat-fragen .chat-wahl { border-color: var(--color-border); font-size: 0.92rem; }
+.chat-fragen [role="status"] { display: flex; flex-direction: column; margin: 1rem 0; scroll-margin-bottom: 90px; }
+.konfig-step .chat-fragen .chat-blase--kunde { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: var(--color-primary-dark); color: #fff; }
+.konfig-wrapper[data-modus="chat"] [data-step="kontakt"] { margin-top: 1.5rem; }
+
+/* Chat mit KI: mehrere Fragen auf einmal, dazu freies Schreiben */
+.chat-gruppe > .chat-paar--offen + .chat-paar--offen { padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
+.konfig-step .chat-gruppe > .chat-blase--kunde { margin-left: auto; border-radius: 16px 16px 4px 16px; background: var(--color-primary-dark); color: #fff; }
+.konfig-step .chat-blase--wartet { color: var(--color-text-light); }
+.chat-freitext { max-width: 560px; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
+.chat-freitext:first-child { margin: 0 0 1.5rem; padding: 0; border: 0; }
