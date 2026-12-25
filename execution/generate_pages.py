@@ -18,7 +18,7 @@ import seo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEISTUNGEN_DIR = os.path.join(ROOT, 'leistungen')
 DATA_FILE = os.path.join(ROOT, 'execution', 'page_data.json')
-TOP_PAGES = ['leistungen.html', 'ueber-uns.html', 'referenzen.html', 'kontakt.html', 'impressum.html', 'konfigurator.html']
+TOP_PAGES = ['leistungen.html', 'ueber-uns.html', 'referenzen.html', 'kontakt.html', 'impressum.html', 'konfigurator.html', 'parkett-oberflaechen.html']
 
 ARROW = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 CHECK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'

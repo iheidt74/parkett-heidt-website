@@ -94,6 +94,11 @@ button.hv-choice { width: 100%; font-family: inherit; color: #fff; cursor: point
 .sp-contact__form .form-control { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #b8b8b8; border-radius: 10px; font: inherit; background: #fff; }
 .sp-contact__form .form-control:focus { outline: 3px solid var(--hv-green); outline-offset: 1px; border-color: var(--hv-green); }
 .sp-contact__form .btn { min-height: 52px; border-radius: 10px; font-weight: 700; font-size: 17px; }
+.sp-send { display: grid; gap: 12px; }
+.sp-contact__form .sp-send .btn { width: 100%; }
+.sp-contact__form .sp-send__wa { background: #fff; color: var(--hv-green); border: 2px solid var(--hv-green); }
+.sp-send__hint { margin: 12px 0 0; font-size: 15px; line-height: 23px; color: var(--hv-muted); }
+@media (min-width: 560px) { .sp-send { grid-template-columns: 1fr 1fr; } }
 .sp-map { border-radius: 16px; overflow: hidden; border: 1px solid var(--hv-line); line-height: 0; }
 @media (min-width: 1000px) { .sp-contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
 
@@ -117,3 +122,12 @@ button.hv-choice { width: 100%; font-family: inherit; color: #fff; cursor: point
 .sp-area .hv-head { margin-bottom: 0; }
 .sp-area__text { max-width: 760px; font-size: 18px; line-height: 29px; color: var(--hv-muted); }
 @media (max-width: 420px) { .home-v2.sub .sp-hero h1 { letter-spacing: -0.035em; } }
+
+/* Erklärseite: Lack, Öl oder Hartwachs */
+.sp-variante { display: flex; flex-direction: column; gap: 12px; padding: 24px; background: #fff; border: 1px solid var(--hv-line); border-radius: 16px; font-size: 17px; line-height: 27px; scroll-margin-top: 120px; }
+.sp-variante:target { border-color: var(--hv-green); box-shadow: 0 0 0 1px var(--hv-green); }
+.sp-variante img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+.home-v2 .sp-variante h3 { font-size: 22px; line-height: 28px; font-weight: 700; }
+.sp-variante ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.home-v2 .sp-variante a, .home-v2 .sp-text a { color: var(--hv-green); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1000px) { .hv-grid.sp-varianten--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
