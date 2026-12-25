@@ -452,10 +452,12 @@ export function erstelleChat(formular) {
           : 'So viel Text passt nicht in die Anfrage. Rufen Sie uns dafür bitte an.'));
       }
     }
-    // Welche Fragen passen, entscheidet das Formular. Bleibt keine übrig, kommen die nächsten der Reihe nach.
-    const fehlt = fragen().filter(f => !erledigt(f)).map(name);
-    ki.plan = plan.filter(f => fehlt.includes(f)).slice(0, 3);
-    if (!ki.plan.length) ki.plan = fehlt.slice(0, 3);
+    // Welche Fragen passen, entscheidet das Formular. Ort, Termin und Fotos kommen erst, wenn zur Arbeit alles klar ist.
+    // Die Auswahl der KI steht vorn, der Rest folgt in der festen Reihenfolge.
+    const fehlt = fragen().filter(f => !erledigt(f));
+    const zurArbeit = fehlt.filter(f => f.step !== 'termin');
+    const moeglich = (zurArbeit.length ? zurArbeit : fehlt).map(name);
+    ki.plan = [...new Set([...plan.filter(f => moeglich.includes(f)), ...moeglich])].slice(0, 3);
     if (sichtbar) zeige(); // sonst ist der Kunde inzwischen im Formular
   }
 

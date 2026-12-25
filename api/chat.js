@@ -85,7 +85,7 @@ async function pruefen(anbieter) {
   const beginn = Date.now();
   try {
     const { angaben, fragen } = vorschlagPruefen(await ANBIETER[anbieter]({ text, stand: {}, offen: ['arbeiten'] }), {});
-    return zeige(`Die KI antwortet (${anbieter}, ${Date.now() - beginn} ms).`, `Testanfrage: ${text}`, `Verstanden: ${JSON.stringify(angaben)}`, `Nächste Fragen: ${fragen.join(', ')}`);
+    return zeige(`Die KI antwortet (${anbieter}, ${Date.now() - beginn} ms).`, `Testanfrage: ${text}`, `Verstanden: ${JSON.stringify(angaben)}`, `Fragen, die sie vorschlägt (der Chat zeigt davon nur die passenden): ${fragen.join(', ')}`);
   } catch (e) {
     return zeige('Die KI antwortet nicht.', `Grund: ${e.name}`);
   }
