@@ -6,15 +6,16 @@
  * Ist sie nicht eingerichtet oder fällt sie aus, stellt der Chat seine festen Fragen selbst.
  *
  * Umgebungsvariablen bei Vercel:
- *   MISTRAL_API_KEY  schaltet die KI von Mistral ein, siehe lib/chat-mistral.js
- *   KI_ANBIETER      nur bei Bedarf: "aus" schaltet die KI ab, "demo" ist eine nachgestellte KI ohne Kosten
+ *   MISTRAL_API_KEY     schaltet die KI von Mistral ein, siehe lib/chat-mistral.js
+ *   OPENROUTER_API_KEY  dasselbe Modell über OpenRouter, nur zum Testen: auf der echten Website ohne Wirkung
+ *   KI_ANBIETER         nur bei Bedarf: "aus" schaltet die KI ab, sonst "mistral", "openrouter" oder "demo" (nachgestellt, ohne Kosten)
  * Ohne Einträge läuft in Vorschauen demo, auf der echten Website bleibt die KI aus.
  */
 import { demo } from '../lib/chat-demo.js';
-import { mistral } from '../lib/chat-mistral.js';
+import { mistral, openrouter } from '../lib/chat-mistral.js';
 import { angabenPruefen, vorschlagPruefen, AUSKUENFTE } from '../lib/chat-felder.js';
 
-const ANBIETER = { demo, mistral };
+const ANBIETER = { demo, mistral, openrouter };
 const MAX_TEXT = 500;
 const MAX_BYTES = 6000;
 const MAX_ANFRAGEN = 40; // je Besucher in 10 Minuten, siehe zuViele()
@@ -22,9 +23,14 @@ const FENSTER = 600_000;
 export const KATALOG = 'https://parkettheidt.de/a2ui/anfrage/v1';
 
 function aktiv() {
-  const { KI_ANBIETER, MISTRAL_API_KEY, VERCEL_ENV } = process.env;
-  const anbieter = KI_ANBIETER || (MISTRAL_API_KEY ? 'mistral' : VERCEL_ENV === 'preview' ? 'demo' : '');
-  return anbieter === 'mistral' && !MISTRAL_API_KEY ? '' : anbieter;
+  const { KI_ANBIETER, MISTRAL_API_KEY, OPENROUTER_API_KEY, VERCEL_ENV } = process.env;
+  const bereit = {
+    mistral: Boolean(MISTRAL_API_KEY),
+    openrouter: Boolean(OPENROUTER_API_KEY) && VERCEL_ENV !== 'production',
+    demo: VERCEL_ENV === 'preview' || KI_ANBIETER === 'demo'
+  };
+  if (KI_ANBIETER) return bereit[KI_ANBIETER] ? KI_ANBIETER : '';
+  return Object.keys(bereit).find(name => bereit[name]) || '';
 }
 const fehler = (status, grund) => Response.json({ ok: false, grund }, { status });
 
