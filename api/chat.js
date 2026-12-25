@@ -5,20 +5,27 @@
  * hier geprüft und als Oberfläche nach A2UI 1.0 zurückgegeben. So kann sie weder Preise noch Zusagen erfinden.
  * Ist sie nicht eingerichtet oder fällt sie aus, stellt der Chat seine festen Fragen selbst.
  *
- * KI_ANBIETER  Umgebungsvariable bei Vercel. Bisher gibt es nur "demo" (nachgestellt, kostenlos).
- *              In Vorschauen läuft demo von selbst, auf der echten Website bleibt die KI ohne Eintrag aus.
+ * Umgebungsvariablen bei Vercel:
+ *   MISTRAL_API_KEY  schaltet die KI von Mistral ein, siehe lib/chat-mistral.js
+ *   KI_ANBIETER      nur bei Bedarf: "aus" schaltet die KI ab, "demo" ist eine nachgestellte KI ohne Kosten
+ * Ohne Einträge läuft in Vorschauen demo, auf der echten Website bleibt die KI aus.
  */
 import { demo } from '../lib/chat-demo.js';
+import { mistral } from '../lib/chat-mistral.js';
 import { angabenPruefen, vorschlagPruefen, AUSKUENFTE } from '../lib/chat-felder.js';
 
-const ANBIETER = { demo };
+const ANBIETER = { demo, mistral };
 const MAX_TEXT = 500;
 const MAX_BYTES = 6000;
 const MAX_ANFRAGEN = 40; // je Besucher in 10 Minuten, siehe zuViele()
 const FENSTER = 600_000;
 export const KATALOG = 'https://parkettheidt.de/a2ui/anfrage/v1';
 
-const aktiv = () => process.env.KI_ANBIETER || (process.env.VERCEL_ENV === 'preview' ? 'demo' : '');
+function aktiv() {
+  const { KI_ANBIETER, MISTRAL_API_KEY, VERCEL_ENV } = process.env;
+  const anbieter = KI_ANBIETER || (MISTRAL_API_KEY ? 'mistral' : VERCEL_ENV === 'preview' ? 'demo' : '');
+  return anbieter === 'mistral' && !MISTRAL_API_KEY ? '' : anbieter;
+}
 const fehler = (status, grund) => Response.json({ ok: false, grund }, { status });
 
 function vonEigenerSeite(request) {
