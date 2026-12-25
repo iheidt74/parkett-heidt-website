@@ -1,0 +1,545 @@
+/**
+ * Chat zum Anfrageformular: stellt dieselben Fragen einzeln, mit Antworten zum Antippen.
+ *
+ * Der Chat hat keinen eigenen Datenbestand: Jede Antwort landet
+ * sofort im Formular, und welche Fragen nötig sind, liest er dort ab. Deshalb kann der
+ * Besucher jederzeit wechseln, und beide Wege senden dieselbe Anfrage.
+ *
+ * Mit KI (api/chat.js) versteht der Chat auch freie Texte und zeigt die Fragen, die sie auswählt.
+ * Fragen, Antworten und Regeln bleiben die hier und im Formular. Ohne KI, auch bei einem Ausfall,
+ * stellt der Chat seine festen Fragen der Reihe nach.
+ *
+ * Links zu Erklärungen (.konfig-erklaerung unter den Karten) übernimmt der Chat aus dem Formular.
+ *
+ * Neue Frage: Feld im Formular anlegen, dann hier an der passenden Stelle eintragen.
+ *   feld   Auswahlkarten im Formular (data-field)
+ *   id     Eingabefeld oder Auswahlliste im Formular
+ *   werte  Vorschläge zum Antippen bei Zahlen
+ *   Neue Felder auch in lib/chat-felder.js eintragen, sonst kennt die KI sie nicht.
+ *   fotos  Fotofeld des Formulars, wird für diese Frage in den Chat geholt
+ */
+const textVon = (id) => () => document.getElementById(id).textContent;
+
+const FRAGEN = [
+  { step: 'arbeiten', feld: 'arbeiten', pflicht: true, frage: 'Was sollen wir für Sie machen?' },
+  { step: 'details', feld: 'versiegelung', frage: 'Was soll nach dem Schleifen auf den Boden?',
+    hilfe: 'Lack ist am pflegeleichtesten. Öl wirkt natürlich und lässt sich stellenweise ausbessern. Hartwachs ist Öl mit Wachs: natürlich im Aussehen und wasserabweisend.' },
+  { step: 'details', feld: 'lackart', frage: 'Welcher Lack soll es sein?',
+    hilfe: 'Wenn Sie unsicher sind, wählen Sie „Weiß ich noch nicht“. Wir beraten Sie vor Ort.' },
+  { step: 'boden', feld: 'bodenVorhanden', pflicht: 'vorhandenReq', frage: textVon('vorhandenFrage'),
+    hilfe: 'Landhausdielen sind lange, breite Bretter. Stabparkett besteht aus kurzen Stäben, oft im Fischgrätmuster.' },
+  { step: 'boden', feld: 'bodenart', pflicht: true, frage: 'Welcher Boden soll verlegt werden?',
+    hilfe: 'Landhausdielen sind lange, breite Bretter. Stabparkett besteht aus kurzen Stäben, oft im Fischgrätmuster. Wenn Sie unsicher sind, wählen Sie „Weiß ich noch nicht“.' },
+  { step: 'boden', feld: 'treppeMaterial', frage: 'Woraus ist die Treppe heute?' },
+  { step: 'boden', id: 'treppeStufen', frage: 'Wie viele Stufen hat die Treppe?' },
+  { step: 'boden', id: 'flaeche', pflicht: 'flaecheReq', einheit: 'm²', werte: [20, 40, 60, 80, 100], frage: 'Wie groß ist die Fläche ungefähr?',
+    hilfe: 'Eine grobe Schätzung reicht, wir messen vor Ort nach.' },
+  { step: 'boden', id: 'flaecheVerlegen', einheit: 'm²', frage: 'Wie viel davon soll neu verlegt werden?' },
+  { step: 'boden', id: 'raeume', werte: [1, 2, 3, 4, 5], frage: 'Wie viele Räume sind es?' },
+  { step: 'details', feld: 'holzart', frage: textVon('holzFrage') },
+  { step: 'details', feld: 'zustand', frage: 'In welchem Zustand ist der vorhandene Boden?' },
+  { step: 'details', feld: 'nachoelen', frage: 'Soll der Holzboden auch nachgeölt werden?' },
+  { step: 'details', feld: 'altbodenRaus', frage: 'Muss der alte Boden raus?' },
+  { step: 'details', feld: 'bodenGekauft', frage: 'Haben Sie den neuen Boden schon?' },
+  { step: 'details', feld: 'fussleistenDazu', frage: 'Sollen wir auch die Fußleisten machen?' },
+  { step: 'fussleisten', feld: 'flArbeiten', pflicht: true, frage: 'Was soll mit den Fußleisten passieren?' },
+  { step: 'fussleisten', feld: 'flLieferung', frage: 'Wer besorgt die neuen Leisten?' },
+  { step: 'fussleisten', id: 'flMeter', einheit: 'm', frage: 'Wie viele Meter Fußleisten ungefähr?',
+    hilfe: 'Wenn Sie es nicht wissen, überspringen Sie die Frage. Dann messen wir vor Ort.' },
+  { step: 'termin', id: 'plz', pflicht: true, frage: 'Wo soll gearbeitet werden? Bitte nennen Sie die Postleitzahl.' },
+  { step: 'termin', id: 'etage', frage: 'In welcher Etage?' },
+  { step: 'termin', feld: 'aufzug', frage: 'Gibt es einen Aufzug?' },
+  { step: 'termin', feld: 'zeitrahmen', pflicht: true, frage: 'Wann soll es losgehen?' },
+  { step: 'termin', id: 'terminVon', pflicht: true, frage: 'Ab welchem Datum?' },
+  { step: 'termin', id: 'terminBis', pflicht: true, frage: 'Und bis wann?' },
+  { step: 'termin', id: 'fotoFeld', fotos: true, frage: 'Haben Sie Fotos vom Boden oder Raum? Damit können wir genauer schätzen.' }
+];
+
+// Feste Antworten auf typische Fragen. Die Angaben stammen von den Leistungsseiten:
+// Ändert sich dort etwas, bitte auch hier anpassen. Keine Preise nennen.
+// Reihenfolge wie AUSKUENFTE in lib/chat-felder.js.
+// Dritter Eintrag, falls vorhanden: Seite mit mehr Informationen.
+const ANTWORTEN = [
+  ['Lack, Öl oder Hartwachs?', 'Lack ist am pflegeleichtesten, lässt sich aber kaum stellenweise ausbessern. Öl und Hartwachs wirken natürlicher und lassen sich ausbessern, brauchen dafür regelmäßig Pflege.', '/parkett-oberflaechen.html'],
+  ['Schleifen oder austauschen?', 'Bei Holzböden reicht oft Schleifen. Laminat und Vinyl lassen sich nicht schleifen, sie werden ausgetauscht. Massivparkett lässt sich 5 bis 8 Mal abschleifen, Fertigparkett 1 bis 2 Mal. Ein Austausch kommt eher infrage, wenn die Holzschicht zu dünn oder der Boden stark beschädigt ist. Das prüfen wir kostenlos vor Ort.'],
+  ['Wie lange dauert das Schleifen?', 'In der Regel 1 bis 2 Tage pro Raum. Dazu kommt die Trocknungszeit von Lack oder Öl.'],
+  ['Wie lange dauert das Verlegen?', 'Bei Parkett meist 1 bis 3 Tage pro Raum, je nach Größe und Muster. Dazu kommen Trocknungszeiten.'],
+  ['Wie stark staubt es?', 'Wenig. Unsere Absaugung entfernt bis zu 99 % des Schleifstaubs.'],
+  ['Muss ich die Möbel ausräumen?', 'Der Raum sollte möglichst leer sein. Auf Wunsch helfen wir beim Umräumen.'],
+  ['Geht Parkett auf Fußbodenheizung?', 'Ja, viele Parkettarten sind geeignet. Besonders gut passen Fertigparkett und dünnes Stabparkett.'],
+  ['Was kostet das?', 'Das hängt von Fläche, Boden und Zustand ab. Senden Sie uns Ihre Anfrage, dann erhalten Sie ein kostenloses und unverbindliches Angebot.']
+];
+
+const $ = (id) => document.getElementById(id);
+const name = (f) => f.feld || f.id;
+
+function neu(tag, klasse, text) {
+  const el = document.createElement(tag);
+  if (klasse) el.className = klasse;
+  if (text) el.textContent = text;
+  if (tag === 'button') el.type = 'button';
+  return el;
+}
+
+/**
+ * formular: Zugriff auf das Formular, siehe Aufruf in konfigurator.js
+ *   data, fotos, steps(), pruefe(step), waehle(feld, wert), geschaetzteMeter(), fertig()
+ */
+export function erstelleChat(formular) {
+  const verlauf = $('chatVerlauf');
+  const gesehen = new Set(); // freiwillige Fragen, die ohne Angabe beantwortet sind
+  let aktuell = null;
+
+  // Mit KI: { frageKi, plan, blasen }. plan = Fragen, die sie zuletzt ausgewählt hat
+  let ki = null;
+  let laedt = false;
+  let geantwortet = false;
+  let sichtbar = false;
+
+  const grid = (f) => document.querySelector(`[data-field="${f.feld}"]`);
+  const element = (f) => (f.feld ? grid(f) : $(f.id));
+  const mehrfach = (f) => Boolean(f.feld) && grid(f).dataset.multi === 'true';
+  const istPflicht = (f) => (typeof f.pflicht === 'string' ? !$(f.pflicht).hidden : Boolean(f.pflicht));
+  // Folgefragen blendet das Formular selbst ein und aus
+  const fragen = () => FRAGEN.filter(f => formular.steps().includes(f.step) && !element(f).closest('[hidden]'));
+
+  // Fehlermeldung des Formulars, wenn sie genau dieses Eingabefeld betrifft
+  function fehlerIn(f) {
+    const fehler = formular.pruefe(f.step);
+    return fehler && f.id && fehler[1] === f.id ? fehler[0] : '';
+  }
+
+  function hatWert(f) {
+    if (f.fotos) return formular.fotos.length > 0;
+    if (f.feld) return [].concat(formular.data[f.feld] || []).length > 0;
+    return $(f.id).value.trim() !== '' && !fehlerIn(f);
+  }
+
+  const erledigt = (f) => hatWert(f) || (!istPflicht(f) && gesehen.has(name(f)));
+
+  function antwortText(f) {
+    if (!hatWert(f)) return 'Keine Angabe';
+    if (f.feld) {
+      const gewaehlt = [].concat(formular.data[f.feld]);
+      return [...grid(f).querySelectorAll('[data-value]')]
+        .filter(k => gewaehlt.includes(k.dataset.value)).map(k => k.textContent.trim()).join(', ');
+    }
+    if (f.fotos) return formular.fotos.length === 1 ? '1 Foto' : `${formular.fotos.length} Fotos`;
+    const feld = $(f.id);
+    if (feld.tagName === 'SELECT') return feld.selectedOptions[0].textContent;
+    if (feld.type === 'date') return feld.value.split('-').reverse().join('.');
+    return [feld.value.trim(), f.einheit].filter(Boolean).join(' ');
+  }
+
+  function setzeWert(f, wert) {
+    if (f.feld) return formular.waehle(f.feld, wert);
+    $(f.id).value = wert;
+    $(f.id).dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function weiter(f) {
+    geantwortet = true;
+    gesehen.add(name(f));
+    aktuell = null;
+    zeige();
+  }
+
+  function ueberspringen(f) {
+    setzeWert(f, mehrfach(f) ? [] : '');
+    weiter(f);
+  }
+
+  // --- Antworten zum Antippen ---
+  function knopf(text, bild, beimTippen) {
+    const el = neu('button', bild ? 'chat-wahl chat-wahl--bild' : 'chat-wahl');
+    if (bild) {
+      const img = neu('img');
+      img.src = bild;
+      img.alt = '';
+      el.append(img);
+    }
+    el.append(neu('span', '', text));
+    el.addEventListener('click', () => beimTippen(el));
+    return el;
+  }
+
+  function auswahl(f) {
+    const liste = neu('div', 'chat-auswahl');
+    const karten = [...grid(f).querySelectorAll('[data-value]:not([hidden])')];
+    const mehrere = mehrfach(f);
+    const weiterKnopf = neu('button', 'chat-weiter', 'Weiter');
+    const gewaehlt = () => [].concat(formular.data[f.feld] || []);
+    const sperre = () => { weiterKnopf.disabled = istPflicht(f) && !gewaehlt().length; };
+
+    karten.forEach(karte => {
+      const wert = karte.dataset.value;
+      const bild = karte.querySelector('img');
+      const el = knopf(karte.textContent.trim(), bild && bild.getAttribute('src'), () => {
+        if (!mehrere) {
+          setzeWert(f, wert);
+          return weiter(f);
+        }
+        setzeWert(f, gewaehlt().includes(wert) ? gewaehlt().filter(w => w !== wert) : [...gewaehlt(), wert]);
+        el.setAttribute('aria-pressed', String(gewaehlt().includes(wert)));
+        sperre();
+      });
+      el.setAttribute('aria-pressed', String(gewaehlt().includes(wert)));
+      liste.append(el);
+    });
+    if (karten.some(k => k.querySelector('img'))) liste.classList.add('chat-auswahl--bild');
+    const erklaerung = grid(f).parentElement.querySelector(':scope > .konfig-erklaerung');
+    if (!mehrere) return erklaerung ? [liste, erklaerung.cloneNode(true)] : [liste];
+    sperre();
+    weiterKnopf.addEventListener('click', () => weiter(f));
+    return [neu('p', 'chat-hinweis', 'Mehrere Antworten sind möglich.'), liste, weiterKnopf];
+  }
+
+  // --- Fotos: dasselbe Feld wie im Formular, mit Vorschau und Löschen ---
+  const fotoFeld = $('fotoFeld');
+  const fotosZurueck = () => $('nachricht').closest('.konfig-field').before(fotoFeld);
+
+  let knopfWeiter = null;
+  const fotoStand = () => {
+    if (!knopfWeiter) return;
+    knopfWeiter.disabled = false;
+    knopfWeiter.textContent = formular.fotos.length ? 'Weiter' : 'Weiter ohne Fotos';
+  };
+  // Gesperrt, bis die Fotos verkleinert sind. In der Capture-Phase, also vor dem Formular:
+  // Sind schon alle Plätze belegt, meldet es sofort „fertig“.
+  fotoFeld.addEventListener('change', () => { if (knopfWeiter) knopfWeiter.disabled = true; }, true);
+  fotoFeld.addEventListener('fotosneu', fotoStand);
+
+  function fotoFrage(f) {
+    knopfWeiter = neu('button', 'chat-weiter');
+    fotoStand();
+    knopfWeiter.addEventListener('click', () => weiter(f));
+    return [fotoFeld, knopfWeiter];
+  }
+
+  function eingabe(f) {
+    const ziel = $(f.id);
+    const vorschlag = (text, wert) => knopf(text, '', () => { setzeWert(f, wert); weiter(f); });
+
+    if (ziel.tagName === 'SELECT') {
+      const liste = neu('div', 'chat-auswahl');
+      liste.append(...[...ziel.options].filter(o => o.value).map(o => vorschlag(o.textContent, o.value)));
+      return [liste];
+    }
+
+    const teile = [];
+    const werte = (f.werte || []).map(w => [f.einheit ? `ca. ${w} ${f.einheit}` : String(w), String(w)]);
+    const meter = f.id === 'flMeter' && formular.geschaetzteMeter();
+    if (meter) werte.push([`ca. ${meter} m, aus Ihrer Fläche geschätzt`, String(meter)]);
+    if (werte.length) {
+      const liste = neu('div', 'chat-auswahl');
+      liste.append(...werte.map(([text, wert]) => vorschlag(text, wert)));
+      teile.push(liste);
+    }
+
+    const form = neu('form', 'chat-eingabe');
+    form.noValidate = true;
+    const feld = neu('input');
+    feld.type = ziel.type;
+    feld.value = ziel.value;
+    feld.dataset.fuer = f.id;
+    feld.setAttribute('aria-labelledby', frageId(f));
+    feld.setAttribute('aria-describedby', `chatFehler-${f.id}`);
+    ['inputmode', 'maxlength', 'min', 'placeholder', 'autocomplete'].forEach(a => {
+      if (ziel.hasAttribute(a)) feld.setAttribute(a, ziel.getAttribute(a));
+    });
+    if (ziel.type === 'number') feld.step = 'any';
+    if (werte.length) feld.placeholder = 'Oder selbst eingeben';
+    const senden = neu('button', 'chat-weiter', 'Weiter');
+    senden.type = 'submit';
+    const fehler = neu('p', 'chat-fehler');
+    fehler.id = `chatFehler-${f.id}`;
+    fehler.setAttribute('role', 'alert');
+    form.append(feld, ...(f.einheit ? [neu('span', 'chat-einheit', f.einheit)] : []), senden);
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      setzeWert(f, feld.value.trim());
+      const zahlFalsch = feld.type === 'number' && !feld.validity.valid && 'Bitte geben Sie eine Zahl ab 1 ein.';
+      const meldung = zahlFalsch || fehlerIn(f);
+      if (!meldung) return weiter(f);
+      setzeWert(f, '');
+      fehler.textContent = meldung;
+      feld.setAttribute('aria-invalid', 'true');
+      feld.focus();
+    });
+    return [...teile, form, fehler];
+  }
+
+  // --- Verlauf: immer neu aus dem Stand des Formulars aufgebaut ---
+  const frageId = (f) => `chatFrage-${name(f)}`;
+
+  function sprechblase(f, offen) {
+    const text = neu('p', 'chat-blase', typeof f.frage === 'function' ? f.frage() : f.frage);
+    if (offen) {
+      text.id = frageId(f);
+      text.tabIndex = -1;
+    }
+    return text;
+  }
+
+  function beantwortet(f) {
+    const block = neu('div', 'chat-paar');
+    const zeile = neu('div', 'chat-antwort');
+    const aendern = neu('button', 'chat-aendern', 'Ändern');
+    aendern.setAttribute('aria-label', `Antwort ändern: ${antwortText(f)}`);
+    aendern.addEventListener('click', () => { aktuell = f; zeige(); });
+    zeile.append(aendern, neu('p', 'chat-blase chat-blase--kunde', antwortText(f)));
+    block.append(sprechblase(f), zeile);
+    return block;
+  }
+
+  function offeneFrage(f) {
+    const block = neu('div', 'chat-paar chat-paar--offen');
+    block.append(sprechblase(f, true));
+    if (f.hilfe) block.append(neu('p', 'chat-hinweis', f.hilfe));
+    block.append(...(f.fotos ? fotoFrage(f) : f.feld ? auswahl(f) : eingabe(f)));
+    if (!istPflicht(f) && !f.fotos) {
+      const skip = neu('button', 'chat-ueberspringen', 'Überspringen');
+      skip.addEventListener('click', () => ueberspringen(f));
+      block.append(skip);
+    }
+    return block;
+  }
+
+  function zeige(optionen = {}) {
+    if (ki) return zeigeMitKi(optionen);
+    const { springen = true } = optionen;
+    fotosZurueck();
+    const liste = fragen();
+    if (!liste.includes(aktuell)) aktuell = liste.find(f => !erledigt(f)) || null;
+    const bis = aktuell ? liste.indexOf(aktuell) : liste.length;
+    const bloecke = liste.slice(0, bis).map(beantwortet);
+
+    if (aktuell) {
+      const offen = offeneFrage(aktuell);
+      verlauf.replaceChildren(...bloecke, offen);
+      formular.zeigeChat(`Frage ${bis + 1} von ${liste.length}`, bis / (liste.length + 1));
+      if (!springen) return;
+      const feld = offen.querySelector('.chat-eingabe input');
+      // Nur wo es nichts anzutippen gibt, gleich ins Feld. Sonst verdeckt die Handytastatur die Vorschläge.
+      const fokus = feld && !offen.querySelector('.chat-wahl') && feld.type !== 'date' ? feld : $(frageId(aktuell));
+      fokus.focus({ preventScroll: true });
+      offen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      zumSchluss(bloecke);
+    }
+  }
+
+  function zumSchluss(bloecke) {
+    const schluss = neu('p', 'chat-blase', 'Danke, das reicht uns schon. Wie erreichen wir Sie? Tragen Sie bitte unten Ihre Kontaktdaten ein.');
+    schluss.id = 'chatFrage';
+    schluss.tabIndex = -1;
+    verlauf.replaceChildren(...bloecke, schluss);
+    document.querySelector('.chat-fragen').open = false; // sonst stehen die Zwischenfragen vor den Kontaktfeldern
+    formular.fertig(schluss);
+    schluss.focus({ preventScroll: true });
+  }
+
+  // --- Mit KI: freies Schreiben, dazu die Fragen, die sie auswählt ---
+  const blase = (text, vonKunde) => neu('p', vonKunde ? 'chat-blase chat-blase--kunde' : 'chat-blase', text);
+
+  function zeigeMitKi({ springen = true } = {}) {
+    // Angefangene Eingaben in den anderen offenen Fragen behalten
+    const entwuerfe = [...verlauf.querySelectorAll('input[data-fuer]')].map(feld => [feld.dataset.fuer, feld.value]);
+    fotosZurueck();
+    const liste = fragen();
+    if (!liste.includes(aktuell)) aktuell = null;
+    const fehlt = liste.filter(f => !erledigt(f));
+    const offen = aktuell ? [aktuell] : fehlt.filter(f => ki.plan.includes(name(f)));
+    if (!offen.length && fehlt.length && !laedt) return void anKi('');
+
+    const bloecke = liste.filter(f => erledigt(f) && !offen.includes(f)).map(beantwortet);
+    if (!fehlt.length && !aktuell) return zumSchluss([...bloecke, ...ki.blasen]);
+
+    const neueste = neu('div', 'chat-paar chat-gruppe');
+    neueste.append(...ki.blasen);
+    if (laedt) {
+      const warten = neu('p', 'chat-blase chat-blase--wartet', 'Einen Moment …');
+      warten.setAttribute('role', 'status');
+      neueste.append(warten);
+    } else {
+      // Am Anfang steht das freie Schreiben oben, danach unter den Fragen
+      neueste.append(...(bloecke.length ? [...offen.map(offeneFrage), freitext()] : [freitext('Was möchten Sie machen lassen?'), ...offen.map(offeneFrage)]));
+    }
+    verlauf.replaceChildren(...bloecke, neueste);
+    entwuerfe.forEach(([id, wert]) => {
+      const feld = verlauf.querySelector(`input[data-fuer="${id}"]`);
+      if (feld && !feld.value) feld.value = wert;
+    });
+    const titel = !bloecke.length ? 'Womit können wir helfen?' : fehlt.length === 1 ? 'Noch 1 Frage' : `Noch ${fehlt.length} Fragen`;
+    formular.zeigeChat(titel, (liste.length - fehlt.length) / (liste.length + 1));
+    if (!springen) return;
+    if (offen.length && !laedt) $(frageId(offen[0])).focus({ preventScroll: true });
+    neueste.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function freitext(hinweis = 'Oder einfach schreiben …') {
+    const form = neu('form', 'chat-eingabe chat-freitext');
+    const feld = neu('input');
+    feld.type = 'text';
+    feld.dataset.fuer = 'freitext';
+    feld.maxLength = 500;
+    feld.placeholder = hinweis;
+    feld.setAttribute('aria-label', 'Nachricht an den KI-Assistenten');
+    const senden = neu('button', 'chat-weiter', 'Senden');
+    senden.type = 'submit';
+    form.append(feld, senden);
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const text = feld.value.trim();
+      feld.value = '';
+      if (text) anKi(text);
+    });
+    return form;
+  }
+
+  // Was der Kunde schreibt, geht immer auch wörtlich mit der Anfrage mit. So fehlt nichts, falls die KI etwas falsch versteht.
+  function notiere(zeile) {
+    const nachricht = $('nachricht');
+    const text = [nachricht.value.trim(), zeile].filter(Boolean).join('\n');
+    if (text.length > nachricht.maxLength) return false;
+    nachricht.value = text;
+    return true;
+  }
+
+  async function anKi(text) {
+    const bisher = fragen();
+    ki.blasen = text ? [blase(text, true)] : [];
+    aktuell = null;
+    laedt = true;
+    zeigeMitKi();
+    try {
+      const ergebnis = await ki.frageKi({
+        text,
+        // Postleitzahl und Datum braucht die KI nicht
+        stand: Object.fromEntries(bisher.filter(f => hatWert(f) && !f.fotos && !['plz', 'terminVon', 'terminBis'].includes(name(f)))
+          .map(f => [name(f), f.feld ? formular.data[f.feld] : $(f.id).value])),
+        offen: bisher.filter(f => !erledigt(f)).map(name)
+      });
+      laedt = false;
+      uebernehme(text, ergebnis);
+    } catch {
+      laedt = false;
+      if (text) notiere(`Im Chat geschrieben: ${text}`);
+      ki = null;
+      beiAusfall();
+      if (sichtbar) zeige();
+    }
+  }
+
+  function uebernehme(text, { angaben, fragen: plan, auskunft, notieren }) {
+    const gesetzt = FRAGEN.filter(f => Object.hasOwn(angaben, name(f)));
+    const vorher = new Map(gesetzt.map(f => [f, antwortText(f)]));
+    gesetzt.forEach(f => {
+      const wert = angaben[name(f)];
+      setzeWert(f, mehrfach(f) && name(f) === 'arbeiten' ? [...new Set([...(formular.data.arbeiten || []), ...wert])] : wert);
+    });
+    if (text) {
+      const passt = notiere(`Im Chat geschrieben: ${text}`);
+      // Nur nennen, was neu ist und im Formular wirklich angekommen ist
+      const verstanden = fragen().filter(f => gesetzt.includes(f) && hatWert(f) && antwortText(f) !== vorher.get(f)).map(antwortText);
+      if (verstanden.length) ki.blasen.push(blase(`Verstanden: ${verstanden.join(', ')}. Sie können alles noch ändern.`));
+      if (ANTWORTEN[auskunft]) ki.blasen.push(blase(ANTWORTEN[auskunft][1]));
+      else if (notieren || !verstanden.length) {
+        ki.blasen.push(blase(passt
+          ? 'Das habe ich für Parkett Heidt notiert. Es geht mit Ihrer Anfrage mit, sobald Sie sie absenden.'
+          : 'So viel Text passt nicht in die Anfrage. Rufen Sie uns dafür bitte an.'));
+      }
+    }
+    // Welche Fragen passen, entscheidet das Formular. Bleibt keine übrig, kommen die nächsten der Reihe nach.
+    const fehlt = fragen().filter(f => !erledigt(f)).map(name);
+    ki.plan = plan.filter(f => fehlt.includes(f)).slice(0, 3);
+    if (!ki.plan.length) ki.plan = fehlt.slice(0, 3);
+    if (sichtbar) zeige(); // sonst ist der Kunde inzwischen im Formular
+  }
+
+  const begruessung = verlauf.previousElementSibling;
+  const begruessungOhneKi = begruessung.textContent;
+  const beiAusfall = () => { begruessung.textContent = begruessungOhneKi; };
+
+  // Erst nachfragen, ob es die KI gibt. Bis dahin und ohne sie gilt der feste Ablauf.
+  const kiBereit = (async () => {
+    try {
+      const antwort = await fetch('/api/chat', { signal: AbortSignal.timeout(5000) });
+      const status = await antwort.json();
+      if (!status.ki) return;
+      const { frageKi } = await import('./konfigurator-ki.js');
+      return () => {
+        ki = { frageKi, plan: ['arbeiten'], blasen: [] };
+        begruessung.textContent = 'Guten Tag! Ich bin der KI-Assistent von Parkett Heidt. Beschreiben Sie kurz, was Sie brauchen, zum Beispiel „40 m² Eiche abschleifen“. Name und Telefonnummer bitte erst am Ende.'
+          + (status.demo ? ' (Test mit nachgestellter KI)' : '');
+      };
+    } catch { /* keine KI, der Chat läuft mit festen Fragen */ }
+  })();
+
+  // --- Zwischenfragen: feste Antworten, eigene Fragen gehen mit der Anfrage an den Betrieb ---
+  function baueFaq() {
+    const liste = neu('div', 'chat-auswahl');
+    const ausgabe = neu('div');
+    ausgabe.setAttribute('role', 'status');
+    const sage = (frage, antwort, seite) => {
+      const blase = neu('p', 'chat-blase', antwort);
+      if (seite) {
+        const link = neu('a', '', 'Mehr dazu');
+        link.href = seite;
+        link.setAttribute('aria-haspopup', 'dialog');
+        blase.append(' ', link);
+      }
+      ausgabe.replaceChildren(neu('p', 'chat-blase chat-blase--kunde', frage), blase);
+      ausgabe.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    liste.append(...ANTWORTEN.map(([frage, antwort, seite]) => knopf(frage, '', () => sage(frage, antwort, seite))));
+
+    const form = neu('form', 'chat-eingabe');
+    const feld = neu('input');
+    feld.type = 'text';
+    feld.maxLength = 300;
+    feld.required = true;
+    feld.placeholder = 'Andere Frage';
+    feld.setAttribute('aria-label', 'Andere Frage an Parkett Heidt');
+    const senden = neu('button', 'chat-weiter', 'Notieren');
+    senden.type = 'submit';
+    form.append(feld, senden);
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const frage = feld.value.trim();
+      if (!frage) return;
+      if (!notiere(`Frage: ${frage}`)) return sage(frage, 'So viel Text passt nicht in die Anfrage. Rufen Sie uns dafür bitte an.');
+      feld.value = '';
+      sage(frage, 'Das beantworten wir Ihnen persönlich. Ihre Frage ist notiert und geht mit Ihrer Anfrage mit, sobald Sie sie absenden.');
+    });
+    $('chatFaq').append(liste, form, ausgabe);
+  }
+  baueFaq();
+
+  return {
+    schliessen() {
+      sichtbar = false;
+      fotosZurueck();
+    },
+    /** bisSchritt: Was im Formular schon hinter dem Besucher liegt, fragt der Chat nicht noch einmal. */
+    oeffnen(bisSchritt, optionen) {
+      const liste = formular.steps();
+      const hinter = liste.slice(0, Math.max(0, liste.indexOf(bisSchritt)));
+      FRAGEN.forEach(f => { if (hinter.includes(f.step)) gesehen.add(name(f)); });
+      aktuell = null;
+      sichtbar = true;
+      zeige(optionen);
+      kiBereit.then(starten => {
+        // Wer schon antwortet, behält den festen Ablauf
+        if (!starten || ki || geantwortet || !sichtbar) return;
+        starten();
+        zeige({ springen: false });
+      });
+    },
+    zurueck() {
+      aktuell = fragen().at(-1);
+      zeige();
+    }
+  };
+}

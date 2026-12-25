@@ -10,5 +10,10 @@
   },
   "devDependencies": {
     "vite": "^7.3.1"
+  },
+  "dependencies": {
+    "@a2ui/web_core": "0.18.0",
+    "nodemailer": "^11.1.0",
+    "zod": "3.25.76"
   }
 }
