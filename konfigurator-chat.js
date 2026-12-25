@@ -5,6 +5,8 @@
  * sofort im Formular, und welche Fragen nötig sind, liest er dort ab. Deshalb kann der
  * Besucher jederzeit wechseln, und beide Wege senden dieselbe Anfrage.
  *
+ * Am Anfang beschreibt der Kunde sein Vorhaben frei und hängt Fotos an, danach fragt der Chat nach dem Rest.
+ *
  * Mit KI (api/chat.js) versteht der Chat auch freie Texte und zeigt die Fragen, die sie auswählt.
  * Fragen, Antworten und Regeln bleiben die hier und im Formular. Ohne KI, auch bei einem Ausfall,
  * stellt der Chat seine festen Fragen der Reihe nach.
@@ -15,6 +17,7 @@
  *   feld   Auswahlkarten im Formular (data-field)
  *   id     Eingabefeld oder Auswahlliste im Formular
  *   werte  Vorschläge zum Antippen bei Zahlen
+ *   wort   Einzahl und Mehrzahl hinter der Zahl in der Antwort
  *   Neue Felder auch in lib/chat-felder.js eintragen, sonst kennt die KI sie nicht.
  *   fotos  Fotofeld des Formulars, wird für diese Frage in den Chat geholt
  */
@@ -31,11 +34,11 @@ const FRAGEN = [
   { step: 'boden', feld: 'bodenart', pflicht: true, frage: 'Welcher Boden soll verlegt werden?',
     hilfe: 'Landhausdielen sind lange, breite Bretter. Stabparkett besteht aus kurzen Stäben, oft im Fischgrätmuster. Wenn Sie unsicher sind, wählen Sie „Weiß ich noch nicht“.' },
   { step: 'boden', feld: 'treppeMaterial', frage: 'Woraus ist die Treppe heute?' },
-  { step: 'boden', id: 'treppeStufen', frage: 'Wie viele Stufen hat die Treppe?' },
+  { step: 'boden', id: 'treppeStufen', wort: ['Stufe', 'Stufen'], frage: 'Wie viele Stufen hat die Treppe?' },
   { step: 'boden', id: 'flaeche', pflicht: 'flaecheReq', einheit: 'm²', werte: [20, 40, 60, 80, 100], frage: 'Wie groß ist die Fläche ungefähr?',
     hilfe: 'Eine grobe Schätzung reicht, wir messen vor Ort nach.' },
   { step: 'boden', id: 'flaecheVerlegen', einheit: 'm²', frage: 'Wie viel davon soll neu verlegt werden?' },
-  { step: 'boden', id: 'raeume', werte: [1, 2, 3, 4, 5], frage: 'Wie viele Räume sind es?' },
+  { step: 'boden', id: 'raeume', wort: ['Raum', 'Räume'], werte: [1, 2, 3, 4, 5], frage: 'Wie viele Räume sind es?' },
   { step: 'details', feld: 'holzart', frage: textVon('holzFrage') },
   { step: 'details', feld: 'zustand', frage: 'In welchem Zustand ist der vorhandene Boden?' },
   { step: 'details', feld: 'nachoelen', frage: 'Soll der Holzboden auch nachgeölt werden?' },
@@ -89,6 +92,8 @@ export function erstelleChat(formular) {
   const verlauf = $('chatVerlauf');
   const gesehen = new Set(); // freiwillige Fragen, die ohne Angabe beantwortet sind
   let aktuell = null;
+  let amAnfang = true; // freie Beschreibung noch nicht abgeschickt oder übersprungen
+  let beschreibung = '';
 
   // Mit KI: { frageKi, plan, blasen }. plan = Fragen, die sie zuletzt ausgewählt hat
   let ki = null;
@@ -128,7 +133,8 @@ export function erstelleChat(formular) {
     const feld = $(f.id);
     if (feld.tagName === 'SELECT') return feld.selectedOptions[0].textContent;
     if (feld.type === 'date') return feld.value.split('-').reverse().join('.');
-    return [feld.value.trim(), f.einheit].filter(Boolean).join(' ');
+    const wort = f.wort && f.wort[feld.value.trim() === '1' ? 0 : 1];
+    return [feld.value.trim(), f.einheit || wort].filter(Boolean).join(' ');
   }
 
   function setzeWert(f, wert) {
@@ -199,10 +205,11 @@ export function erstelleChat(formular) {
   const fotosZurueck = () => $('nachricht').closest('.konfig-field').before(fotoFeld);
 
   let knopfWeiter = null;
+  let ohneFotos = '';
   const fotoStand = () => {
     if (!knopfWeiter) return;
     knopfWeiter.disabled = false;
-    knopfWeiter.textContent = formular.fotos.length ? 'Weiter' : 'Weiter ohne Fotos';
+    knopfWeiter.textContent = formular.fotos.length ? 'Weiter' : ohneFotos;
   };
   // Gesperrt, bis die Fotos verkleinert sind. In der Capture-Phase, also vor dem Formular:
   // Sind schon alle Plätze belegt, meldet es sofort „fertig“.
@@ -211,6 +218,7 @@ export function erstelleChat(formular) {
 
   function fotoFrage(f) {
     knopfWeiter = neu('button', 'chat-weiter');
+    ohneFotos = 'Weiter ohne Fotos';
     fotoStand();
     knopfWeiter.addEventListener('click', () => weiter(f));
     return [fotoFeld, knopfWeiter];
@@ -306,7 +314,83 @@ export function erstelleChat(formular) {
     return block;
   }
 
+  // --- Anfang: freie Beschreibung und Fotos. Einmal gebaut, damit ein angefangener Text stehen bleibt ---
+  const anfang = neu('form', 'chat-paar chat-paar--offen');
+  anfang.noValidate = true;
+  const anfangFrage = neu('p', 'chat-blase', 'Was brauchen Sie, und was für einen Boden haben Sie?');
+  anfangFrage.id = 'chatAnfang';
+  anfangFrage.tabIndex = -1;
+  const anfangText = neu('textarea', 'chat-beschreibung');
+  anfangText.rows = 6;
+  anfangText.maxLength = 1200; // wie MAX_TEXT in api/chat.js
+  anfangText.placeholder = 'Zum Beispiel: Wir haben etwa 40 m² Eichenparkett in zwei Zimmern, mit vielen Kratzern. Es soll geschliffen und neu lackiert werden.';
+  anfangText.setAttribute('aria-labelledby', 'chatAnfang');
+  anfangText.setAttribute('aria-describedby', 'chatAnfangFehler');
+  const anfangFehler = neu('p', 'chat-fehler');
+  anfangFehler.id = 'chatAnfangFehler';
+  anfangFehler.setAttribute('role', 'alert');
+  const anfangWeiter = neu('button', 'chat-weiter', 'Weiter');
+  anfangWeiter.type = 'submit';
+  const anfangSkip = neu('button', 'chat-ueberspringen', 'Lieber Fragen zum Antippen');
+  anfangSkip.addEventListener('click', () => starte(anfangText.value.trim()));
+  anfang.append(anfangFrage, anfangText, anfangFehler, anfangWeiter, anfangSkip);
+  anfang.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = anfangText.value.trim();
+    const leer = !text && !formular.fotos.length;
+    anfangFehler.textContent = leer ? 'Bitte schreiben Sie kurz, worum es geht, oder wählen Sie Fotos aus.' : '';
+    if (leer) return anfangText.focus();
+    starte(text);
+  });
+
+  // Der Hinweis verschwindet, sobald Text oder Fotos da sind
+  anfangText.addEventListener('input', () => { anfangFehler.textContent = ''; });
+  fotoFeld.addEventListener('fotosneu', () => { anfangFehler.textContent = ''; });
+
+  function zeigeAnfang(springen) {
+    anfangFehler.before(fotoFeld);
+    knopfWeiter = anfangWeiter;
+    ohneFotos = 'Weiter';
+    verlauf.replaceChildren(anfang);
+    formular.zeigeChat('Womit können wir helfen?', 0);
+    if (!springen) return;
+    anfangFrage.focus({ preventScroll: true });
+    anfang.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function starte(text) {
+    anfangWeiter.disabled = anfangSkip.disabled = true;
+    const starten = await kiBereit; // wer schnell schreibt, soll die KI trotzdem bekommen
+    anfangWeiter.disabled = anfangSkip.disabled = false;
+    if (!sichtbar || !amAnfang) return; // inzwischen ins Formular gewechselt
+    amAnfang = false;
+    geantwortet = true;
+    beschreibung = text;
+    if (starten && !ki) starten();
+    if (ki && text) return anKi(text, true);
+    if (text) notiere(`Im Chat geschrieben: ${text}`);
+    zeige();
+  }
+
+  // Wechselt der Kunde vorher ins Formular, steht sein Text dort als Nachricht. Kommt er zurück, wandert er wieder her.
+  let mitgenommen = '';
+  function nimmMit() {
+    const text = anfangText.value.trim();
+    mitgenommen = amAnfang && text && notiere(text) ? text : '';
+  }
+  function holeZurueck() {
+    const nachricht = $('nachricht');
+    if (mitgenommen && nachricht.value.endsWith(mitgenommen)) nachricht.value = nachricht.value.slice(0, -mitgenommen.length).trim();
+    else if (mitgenommen) anfangText.value = ''; // im Formular geändert, gilt jetzt dort
+    mitgenommen = '';
+  }
+
+  const kopf = () => (beschreibung ? [blase(beschreibung, true)] : []);
+
   function zeige(optionen = {}) {
+    // Wer im Formular schon weiter war, braucht die Beschreibung nicht mehr. Arbeiten und Fläche können aus dem Link kommen.
+    if (amAnfang && fragen().some(f => !['arbeiten', 'flaeche', 'fotoFeld'].includes(name(f)) && hatWert(f))) amAnfang = false;
+    if (amAnfang) return zeigeAnfang(optionen.springen !== false);
     if (ki) return zeigeMitKi(optionen);
     const { springen = true } = optionen;
     fotosZurueck();
@@ -317,7 +401,7 @@ export function erstelleChat(formular) {
 
     if (aktuell) {
       const offen = offeneFrage(aktuell);
-      verlauf.replaceChildren(...bloecke, offen);
+      verlauf.replaceChildren(...kopf(), ...bloecke, offen);
       formular.zeigeChat(`Frage ${bis + 1} von ${liste.length}`, bis / (liste.length + 1));
       if (!springen) return;
       const feld = offen.querySelector('.chat-eingabe input');
@@ -334,7 +418,7 @@ export function erstelleChat(formular) {
     const schluss = neu('p', 'chat-blase', 'Danke, das reicht uns schon. Wie erreichen wir Sie? Tragen Sie bitte unten Ihre Kontaktdaten ein.');
     schluss.id = 'chatFrage';
     schluss.tabIndex = -1;
-    verlauf.replaceChildren(...bloecke, schluss);
+    verlauf.replaceChildren(...kopf(), ...bloecke, schluss);
     document.querySelector('.chat-fragen').open = false; // sonst stehen die Zwischenfragen vor den Kontaktfeldern
     formular.fertig(schluss);
     schluss.focus({ preventScroll: true });
@@ -363,28 +447,27 @@ export function erstelleChat(formular) {
       warten.setAttribute('role', 'status');
       neueste.append(warten);
     } else {
-      // Am Anfang steht das freie Schreiben oben, danach unter den Fragen
-      neueste.append(...(bloecke.length ? [...offen.map(offeneFrage), freitext()] : [freitext('Was möchten Sie machen lassen?'), ...offen.map(offeneFrage)]));
+      neueste.append(...offen.map(offeneFrage), freitext());
     }
-    verlauf.replaceChildren(...bloecke, neueste);
+    verlauf.replaceChildren(...kopf(), ...bloecke, neueste);
     entwuerfe.forEach(([id, wert]) => {
       const feld = verlauf.querySelector(`input[data-fuer="${id}"]`);
       if (feld && !feld.value) feld.value = wert;
     });
-    const titel = !bloecke.length ? 'Womit können wir helfen?' : fehlt.length === 1 ? 'Noch 1 Frage' : `Noch ${fehlt.length} Fragen`;
+    const titel = fehlt.length === 1 ? 'Noch 1 Frage' : `Noch ${fehlt.length} Fragen`;
     formular.zeigeChat(titel, (liste.length - fehlt.length) / (liste.length + 1));
     if (!springen) return;
     if (offen.length && !laedt) $(frageId(offen[0])).focus({ preventScroll: true });
     neueste.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function freitext(hinweis = 'Oder einfach schreiben …') {
+  function freitext() {
     const form = neu('form', 'chat-eingabe chat-freitext');
     const feld = neu('input');
     feld.type = 'text';
     feld.dataset.fuer = 'freitext';
     feld.maxLength = 500;
-    feld.placeholder = hinweis;
+    feld.placeholder = 'Oder einfach schreiben …';
     feld.setAttribute('aria-label', 'Nachricht an den KI-Assistenten');
     const senden = neu('button', 'chat-weiter', 'Senden');
     senden.type = 'submit';
@@ -407,9 +490,10 @@ export function erstelleChat(formular) {
     return true;
   }
 
-  async function anKi(text) {
+  // Die Beschreibung vom Anfang steht schon oben im Verlauf
+  async function anKi(text, vomAnfang) {
     const bisher = fragen();
-    ki.blasen = text ? [blase(text, true)] : [];
+    ki.blasen = text && !vomAnfang ? [blase(text, true)] : [];
     aktuell = null;
     laedt = true;
     zeigeMitKi();
@@ -473,7 +557,7 @@ export function erstelleChat(formular) {
       const { frageKi } = await import('./konfigurator-ki.js');
       return () => {
         ki = { frageKi, plan: ['arbeiten'], blasen: [], test: status.test };
-        begruessung.textContent = 'Guten Tag! Ich bin der KI-Assistent von Parkett Heidt. Beschreiben Sie kurz, was Sie brauchen, zum Beispiel „40 m² Eiche abschleifen“. Name und Telefonnummer bitte erst am Ende.'
+        begruessung.textContent = 'Guten Tag! Ich bin der KI-Assistent von Parkett Heidt. Beschreiben Sie einfach, worum es geht. Danach frage ich nur, was noch fehlt. Name und Telefonnummer bitte erst am Ende.'
           + (status.test === 'demo' ? ' (Test mit nachgestellter KI)' : status.test ? ` (Test mit echter KI über ${status.test})` : '');
       };
     } catch { /* keine KI, der Chat läuft mit festen Fragen */ }
@@ -522,6 +606,7 @@ export function erstelleChat(formular) {
   return {
     schliessen() {
       sichtbar = false;
+      nimmMit();
       fotosZurueck();
     },
     /** bisSchritt: Was im Formular schon hinter dem Besucher liegt, fragt der Chat nicht noch einmal. */
@@ -531,12 +616,13 @@ export function erstelleChat(formular) {
       FRAGEN.forEach(f => { if (hinter.includes(f.step)) gesehen.add(name(f)); });
       aktuell = null;
       sichtbar = true;
+      holeZurueck();
       zeige(optionen);
       kiBereit.then(starten => {
         // Wer schon antwortet, behält den festen Ablauf
         if (!starten || ki || geantwortet || !sichtbar) return;
         starten();
-        zeige({ springen: false });
+        if (!amAnfang) zeige({ springen: false }); // sonst ginge beim Schreiben die Handytastatur zu
       });
     },
     zurueck() {

@@ -16,7 +16,7 @@ import { mistral, openrouter } from '../lib/chat-mistral.js';
 import { angabenPruefen, vorschlagPruefen, AUSKUENFTE } from '../lib/chat-felder.js';
 
 const ANBIETER = { demo, mistral, openrouter };
-const MAX_TEXT = 500;
+const MAX_TEXT = 1200; // wie das Textfeld am Anfang des Chats
 const MAX_BYTES = 6000;
 const MAX_ANFRAGEN = 40; // je Besucher in 10 Minuten, siehe zuViele()
 const FENSTER = 600_000;
