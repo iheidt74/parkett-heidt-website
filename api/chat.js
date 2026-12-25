@@ -27,11 +27,13 @@ function aktiv() {
   const bereit = {
     mistral: Boolean(MISTRAL_API_KEY),
     openrouter: Boolean(OPENROUTER_API_KEY) && VERCEL_ENV !== 'production',
-    demo: VERCEL_ENV === 'preview' || KI_ANBIETER === 'demo'
+    demo: istVorschau() || KI_ANBIETER === 'demo'
   };
   if (KI_ANBIETER) return bereit[KI_ANBIETER] ? KI_ANBIETER : '';
   return Object.keys(bereit).find(name => bereit[name]) || '';
 }
+// In Vorschauen zeigt der Chat, welche KI läuft und woran sie scheitert
+const istVorschau = () => process.env.VERCEL_ENV === 'preview';
 const fehler = (status, grund) => Response.json({ ok: false, grund }, { status });
 
 function vonEigenerSeite(request) {
@@ -77,7 +79,7 @@ function oberflaeche({ angaben, fragen, auskunft, notieren }) {
 /** Sagt der Seite, ob der Chat mit KI läuft. */
 export function GET() {
   const anbieter = aktiv();
-  return Response.json({ ki: Object.hasOwn(ANBIETER, anbieter), demo: anbieter === 'demo' }, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({ ki: Object.hasOwn(ANBIETER, anbieter), test: istVorschau() ? anbieter : '' }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request) {
@@ -104,6 +106,6 @@ export async function POST(request) {
     return Response.json({ ok: true, nachrichten: oberflaeche(vorschlagPruefen(vorschlag, stand)) });
   } catch (e) {
     console.error('KI im Chat fehlgeschlagen:', e.name); // ohne Kundentext
-    return fehler(502, 'ki');
+    return fehler(502, istVorschau() ? e.name : 'ki');
   }
 }

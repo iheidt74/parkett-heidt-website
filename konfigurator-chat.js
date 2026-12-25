@@ -423,11 +423,12 @@ export function erstelleChat(formular) {
       });
       laedt = false;
       uebernehme(text, ergebnis);
-    } catch {
+    } catch (e) {
       laedt = false;
       if (text) notiere(`Im Chat geschrieben: ${text}`);
+      const grund = ki.test ? ` (Test: Die KI hat nicht geantwortet, Grund: ${e.message})` : '';
       ki = null;
-      beiAusfall();
+      begruessung.textContent = begruessungOhneKi + grund;
       if (sichtbar) zeige();
     }
   }
@@ -460,7 +461,6 @@ export function erstelleChat(formular) {
 
   const begruessung = verlauf.previousElementSibling;
   const begruessungOhneKi = begruessung.textContent;
-  const beiAusfall = () => { begruessung.textContent = begruessungOhneKi; };
 
   // Erst nachfragen, ob es die KI gibt. Bis dahin und ohne sie gilt der feste Ablauf.
   const kiBereit = (async () => {
@@ -470,9 +470,9 @@ export function erstelleChat(formular) {
       if (!status.ki) return;
       const { frageKi } = await import('./konfigurator-ki.js');
       return () => {
-        ki = { frageKi, plan: ['arbeiten'], blasen: [] };
+        ki = { frageKi, plan: ['arbeiten'], blasen: [], test: status.test };
         begruessung.textContent = 'Guten Tag! Ich bin der KI-Assistent von Parkett Heidt. Beschreiben Sie kurz, was Sie brauchen, zum Beispiel „40 m² Eiche abschleifen“. Name und Telefonnummer bitte erst am Ende.'
-          + (status.demo ? ' (Test mit nachgestellter KI)' : '');
+          + (status.test === 'demo' ? ' (Test mit nachgestellter KI)' : status.test ? ` (Test mit echter KI über ${status.test})` : '');
       };
     } catch { /* keine KI, der Chat läuft mit festen Fragen */ }
   })();
