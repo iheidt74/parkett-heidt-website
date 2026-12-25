@@ -76,9 +76,27 @@ function oberflaeche({ angaben, fragen, auskunft, notieren }) {
   ];
 }
 
+/** Nur in Vorschauen: /api/chat?pruefen schickt der KI eine Testanfrage und zeigt das Ergebnis als Text. */
+async function pruefen(anbieter) {
+  const text = '40 m² Eiche abschleifen, viele Kratzer';
+  const zeige = (...zeilen) => new Response(zeilen.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  if (anbieter === 'demo') return zeige('Es läuft nur die nachgestellte KI.', 'In dieser Vorschau ist kein Schlüssel eingetragen.');
+  if (!Object.hasOwn(ANBIETER, anbieter)) return zeige('Die KI ist ausgeschaltet.');
+  const beginn = Date.now();
+  try {
+    const { angaben, fragen } = vorschlagPruefen(await ANBIETER[anbieter]({ text, stand: {}, offen: ['arbeiten'] }), {});
+    return zeige(`Die KI antwortet (${anbieter}, ${Date.now() - beginn} ms).`, `Testanfrage: ${text}`, `Verstanden: ${JSON.stringify(angaben)}`, `Nächste Fragen: ${fragen.join(', ')}`);
+  } catch (e) {
+    return zeige('Die KI antwortet nicht.', `Grund: ${e.name}`);
+  }
+}
+
 /** Sagt der Seite, ob der Chat mit KI läuft. */
-export function GET() {
+export function GET(request) {
   const anbieter = aktiv();
+  if (istVorschau() && new URL(request.url).searchParams.has('pruefen')) {
+    return zuViele(request) ? fehler(429, 'zu-viele') : pruefen(anbieter);
+  }
   return Response.json({ ki: Object.hasOwn(ANBIETER, anbieter), test: istVorschau() ? anbieter : '' }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
