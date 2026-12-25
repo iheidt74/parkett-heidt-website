@@ -119,6 +119,12 @@
           <p>Erhalten Sie Ihr kostenloses & unverbindliches Angebot</p>
         </div>
 
+        <!-- Zwei Wege zur selben Anfrage -->
+        <div class="konfig-modus" role="group" aria-label="Wie möchten Sie anfragen?">
+          <button type="button" data-modus-wahl="formular" aria-pressed="true"><i class="fas fa-list-check" aria-hidden="true"></i> Formular ausfüllen</button>
+          <button type="button" data-modus-wahl="chat" aria-pressed="false"><i class="fas fa-comments" aria-hidden="true"></i> Fragen im Chat beantworten</button>
+        </div>
+
         <!-- Progress -->
         <div class="konfig-progress">
           <div class="step-indicator" aria-live="polite">Schritt 1 von 5</div>
@@ -138,15 +144,15 @@
             </div>
             <div class="option-card option-card--bild" data-value="schleifen">
               <img src="/img/quiz/arbeiten-schleifen.webp" alt="" width="480" height="360" loading="lazy">
-              <span>Schleifen und neu versiegeln</span>
+              <span>Schleifen und lackieren, ölen oder wachsen</span>
             </div>
             <div class="option-card option-card--bild" data-value="reparatur">
               <img src="/img/quiz/arbeiten-reparatur.webp" alt="" width="480" height="360" loading="lazy">
               <span>Reparatur</span>
             </div>
             <div class="option-card option-card--bild" data-value="pflege">
-              <img src="/img/quiz/arbeiten-nachoelen.webp" alt="" width="480" height="360" loading="lazy">
-              <span>Reinigen und nachölen</span>
+              <img src="/img/quiz/arbeiten-reinigen.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Reinigen und pflegen</span>
             </div>
             <div class="option-card option-card--bild" data-value="sockelleisten">
               <img src="/img/quiz/arbeiten-sockelleisten.webp" alt="" width="480" height="360" loading="lazy">
@@ -169,7 +175,47 @@
 
         <!-- ===== SCHRITT: Bodenart und Fläche ===== -->
         <div class="konfig-step" data-step="boden">
-          <p class="konfig-question"><span id="bodenFrage">Um welchen Boden geht es?</span> <span class="required" id="bodenReq">(erforderlich)</span></p>
+          <div data-when="vorhanden" hidden>
+          <p class="konfig-question"><span id="vorhandenFrage">Um welchen Boden geht es?</span> <span class="required" id="vorhandenReq">(erforderlich)</span></p>
+          <p class="konfig-hint" data-when="schleifen" hidden>Schleifen lässt sich nur Holz, kein Laminat und kein Vinyl.</p>
+          <p class="konfig-hint">Mehrfachauswahl möglich</p>
+          <div class="option-grid" data-field="bodenVorhanden" data-multi="true">
+            <div class="option-card option-card--bild" data-value="landhausdielen">
+              <img src="/img/quiz/bodenart-landhausdielen.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Landhausdielen</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="massivholzdielen">
+              <img src="/img/quiz/bodenart-massivholzdielen.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Massivholzdielen</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="stabparkett">
+              <img src="/img/quiz/bodenart-stabparkett.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Stabparkett</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="holz">
+              <img src="/img/quiz/arbeiten-lackieren.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Anderer Holzboden</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="vinyl">
+              <img src="/img/quiz/bodenart-vinyl.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Vinylboden</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="laminat">
+              <img src="/img/quiz/bodenart-laminat.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Laminat</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="anderes">
+              <img src="/img/quiz/bodenart-anderes.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Anderes</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="offen">
+              <img src="/img/quiz/arbeiten-beratung.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Weiß ich nicht</span>
+            </div>
+          </div>
+          </div>
+          <div data-when="verlegen" hidden>
+          <p class="konfig-question">Welcher Boden soll verlegt werden? <span class="required">(erforderlich)</span></p>
           <p class="konfig-hint">Mehrfachauswahl möglich</p>
           <div class="option-grid" data-field="bodenart" data-multi="true">
             <div class="option-card option-card--bild" data-value="landhausdielen">
@@ -201,6 +247,31 @@
               <span>Weiß ich noch nicht</span>
             </div>
           </div>
+          </div>
+          <div data-when="treppe" hidden>
+          <p class="konfig-question">Woraus ist die Treppe heute?</p>
+          <div class="option-grid compact" data-field="treppeMaterial" data-multi="false">
+            <div class="option-card option-card--text" data-value="holz">
+              <span>Holz</span>
+            </div>
+            <div class="option-card option-card--text" data-value="beton">
+              <span>Beton</span>
+            </div>
+            <div class="option-card option-card--text" data-value="stein">
+              <span>Stein oder Fliesen</span>
+            </div>
+            <div class="option-card option-card--text" data-value="offen">
+              <span>Weiß ich nicht</span>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="konfig-field">
+              <label for="treppeStufen">Anzahl Stufen</label>
+              <input type="number" id="treppeStufen" placeholder="z.B. 14" min="1" inputmode="numeric">
+            </div>
+          </div>
+          </div>
+          <div data-when="flaeche" hidden>
           <hr class="konfig-divider">
           <p class="konfig-question">Wie groß ist die Fläche ungefähr?</p>
           <p class="konfig-hint">Eine grobe Schätzung reicht, wir messen vor Ort nach.</p>
@@ -212,10 +283,18 @@
                 <span class="unit">m²</span>
               </div>
             </div>
+            <div class="konfig-field" data-when="beides" hidden>
+              <label for="flaecheVerlegen">Davon neu verlegen</label>
+              <div class="input-with-unit">
+                <input type="number" id="flaecheVerlegen" placeholder="z.B. 20" min="1" inputmode="numeric">
+                <span class="unit">m²</span>
+              </div>
+            </div>
             <div class="konfig-field">
               <label for="raeume">Anzahl Räume</label>
               <input type="number" id="raeume" placeholder="z.B. 3" min="1" inputmode="numeric">
             </div>
+          </div>
           </div>
           <div class="konfig-nav">
             <button type="button" class="btn btn-back" data-nav="back"><i class="fas fa-arrow-left"></i> Zurück</button>
@@ -223,9 +302,116 @@
           </div>
         </div>
 
-        <!-- ===== SCHRITT: Details, alles freiwillig (nur beim Verlegen und Schleifen) ===== -->
+        <!-- ===== SCHRITT: Details, alles freiwillig ===== -->
         <div class="konfig-step" data-step="details">
           <p class="konfig-hint">Diese Fragen sind freiwillig. Sie helfen uns, den Preis besser zu schätzen.</p>
+          <div data-when="schleifen" hidden>
+          <p class="konfig-question">Was soll nach dem Schleifen auf den Boden?</p>
+          <div class="option-grid" data-field="versiegelung" data-multi="false">
+            <div class="option-card option-card--bild" data-value="lack">
+              <img src="/img/quiz/arbeiten-lackieren.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Lack</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="oel">
+              <img src="/img/quiz/arbeiten-oelen.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Öl</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="wachs">
+              <img src="/img/quiz/arbeiten-nachoelen.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Hartwachs</span>
+            </div>
+            <div class="option-card option-card--bild" data-value="offen">
+              <img src="/img/quiz/arbeiten-beratung.webp" alt="" width="480" height="360" loading="lazy">
+              <span>Weiß ich noch nicht</span>
+            </div>
+          </div>
+          <p class="konfig-erklaerung">Kurz erklärt: <a href="/parkett-oberflaechen.html#lack" aria-haspopup="dialog">Lack</a> <a href="/parkett-oberflaechen.html#oel" aria-haspopup="dialog">Öl</a> <a href="/parkett-oberflaechen.html#hartwachs" aria-haspopup="dialog">Hartwachs</a></p>
+          </div>
+          <div data-when="lack" hidden>
+          <p class="konfig-question">Welcher Lack soll es sein?</p>
+          <div class="option-grid compact" data-field="lackart" data-multi="false">
+            <div class="option-card option-card--text" data-value="1k">
+              <span>1-Komponenten-Lack</span>
+            </div>
+            <div class="option-card option-card--text" data-value="2k">
+              <span>2-Komponenten-Lack</span>
+            </div>
+            <div class="option-card option-card--text" data-value="invisible">
+              <span>Loba Invisible, sieht aus wie unbehandelt</span>
+            </div>
+            <div class="option-card option-card--text" data-value="supra">
+              <span>Loba Supra, besonders robust</span>
+            </div>
+            <div class="option-card option-card--text" data-value="offen">
+              <span>Weiß ich noch nicht</span>
+            </div>
+          </div>
+          <p class="konfig-erklaerung">Kurz erklärt: <a href="/parkett-oberflaechen.html#lack-1k" aria-haspopup="dialog">1-Komponenten-Lack</a> <a href="/parkett-oberflaechen.html#lack-2k" aria-haspopup="dialog">2-Komponenten-Lack</a> <a href="/parkett-oberflaechen.html#invisible" aria-haspopup="dialog">Loba Invisible</a> <a href="/parkett-oberflaechen.html#supra" aria-haspopup="dialog">Loba Supra</a></p>
+          </div>
+          <div data-when="holz" hidden>
+          <p class="konfig-question" id="holzFrage">Welche Holzart ist es?</p>
+          <div class="option-grid compact" data-field="holzart" data-multi="false">
+            <div class="option-card option-card--text" data-value="eiche">
+              <span>Eiche</span>
+            </div>
+            <div class="option-card option-card--text" data-value="buche">
+              <span>Buche</span>
+            </div>
+            <div class="option-card option-card--text" data-value="ahorn">
+              <span>Ahorn</span>
+            </div>
+            <div class="option-card option-card--text" data-value="nussbaum">
+              <span>Nussbaum</span>
+            </div>
+            <div class="option-card option-card--text" data-value="andere">
+              <span>Andere</span>
+            </div>
+            <div class="option-card option-card--text" data-value="offen">
+              <span>Weiß ich nicht</span>
+            </div>
+          </div>
+          </div>
+          <div data-when="zustand" hidden>
+          <p class="konfig-question">In welchem Zustand ist der vorhandene Boden?</p>
+          <p class="konfig-hint">Mehrfachauswahl möglich</p>
+          <div class="option-grid compact" data-field="zustand" data-multi="true">
+            <div class="option-card option-card--text" data-value="matt">
+              <span>Matt oder abgenutzt</span>
+            </div>
+            <div class="option-card option-card--text" data-value="kratzer">
+              <span>Kratzer</span>
+            </div>
+            <div class="option-card option-card--text" data-value="dellen">
+              <span>Dellen oder Löcher</span>
+            </div>
+            <div class="option-card option-card--text" data-value="flecken">
+              <span>Wasserflecken</span>
+            </div>
+            <div class="option-card option-card--text" data-value="fugen">
+              <span>Offene Fugen</span>
+            </div>
+            <div class="option-card option-card--text" data-value="lose">
+              <span>Lose Stellen</span>
+            </div>
+            <div class="option-card option-card--text" data-value="offen">
+              <span>Weiß ich nicht</span>
+            </div>
+          </div>
+          </div>
+          <div data-when="nachoelen" hidden>
+          <p class="konfig-question">Soll der Holzboden auch nachgeölt werden?</p>
+          <div class="option-grid compact" data-field="nachoelen" data-multi="false">
+            <div class="option-card option-card--text" data-value="ja">
+              <span>Ja</span>
+            </div>
+            <div class="option-card option-card--text" data-value="nein">
+              <span>Nein, nur reinigen</span>
+            </div>
+            <div class="option-card option-card--text" data-value="offen">
+              <span>Weiß ich nicht</span>
+            </div>
+          </div>
+          </div>
           <div data-when="verlegen" hidden>
           <p class="konfig-question">Muss der alte Boden raus?</p>
           <div class="option-grid compact" data-field="altbodenRaus" data-multi="false">
@@ -248,23 +434,6 @@
               <span>Nein, mitliefern</span>
             </div>
             <div class="option-card option-card--text" data-value="offen">
-              <span>Weiß ich noch nicht</span>
-            </div>
-          </div>
-          </div>
-          <div data-when="schleifen" hidden>
-          <p class="konfig-question">Wie soll der Boden versiegelt werden?</p>
-          <div class="option-grid" data-field="versiegelung" data-multi="false">
-            <div class="option-card option-card--bild" data-value="lack">
-              <img src="/img/quiz/arbeiten-lackieren.webp" alt="" width="480" height="360" loading="lazy">
-              <span>Lack</span>
-            </div>
-            <div class="option-card option-card--bild" data-value="oel">
-              <img src="/img/quiz/arbeiten-oelen.webp" alt="" width="480" height="360" loading="lazy">
-              <span>Öl</span>
-            </div>
-            <div class="option-card option-card--bild" data-value="offen">
-              <img src="/img/quiz/arbeiten-beratung.webp" alt="" width="480" height="360" loading="lazy">
               <span>Weiß ich noch nicht</span>
             </div>
           </div>
@@ -409,6 +578,16 @@
           </div>
         </div>
 
+        <!-- ===== CHAT: stellt die Fragen einzeln, Fragen stehen in konfigurator-chat.js ===== -->
+        <div class="konfig-step" data-step="chat">
+          <p class="chat-blase">Guten Tag! Ich stelle Ihnen nacheinander ein paar kurze Fragen, meist reicht Antippen. Ich bin ein automatischer Assistent. Ihre Anfrage geht am Ende an Parkett Heidt.</p>
+          <div id="chatVerlauf"></div>
+          <details class="chat-fragen">
+            <summary>Haben Sie zwischendurch eine Frage?</summary>
+            <div id="chatFaq"></div>
+          </details>
+        </div>
+
         <!-- ===== SCHRITT: Kontaktdaten ===== -->
         <div class="konfig-step" data-step="kontakt">
           <p class="konfig-question">Wie erreichen wir Sie?</p>
@@ -436,7 +615,7 @@
             </div>
           </div>
 
-          <div class="konfig-field">
+          <div class="konfig-field" id="fotoFeld">
             <label for="fotos">Fotos vom Boden oder Raum</label>
             <p class="konfig-hint" id="fotosHinweis">Bis zu 5 Fotos. Damit können wir genauer schätzen.</p>
             <input type="file" id="fotos" accept="image/*" multiple aria-describedby="fotosHinweis" class="foto-input">
@@ -498,6 +677,7 @@
             <a href="/" class="send-home">Zurück zur Startseite</a>
           </div>
         </div>
+        <p class="konfig-hilfe">Lieber persönlich sprechen? <a href="tel:+4917673553961">0176 73553961</a> oder <button type="button" data-wa-open>WhatsApp</button></p>
       </div>
     </main>
 

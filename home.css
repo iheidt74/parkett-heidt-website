@@ -180,3 +180,6 @@
 .hv-photo__qr p { margin: 0; font-size: 16px; line-height: 1.5; }
 @media (min-width: 900px) and (hover: hover) { .hv-photo__qr { display: flex; } }
 @media (max-width: 600px) { .hv-photo__btn { width: 100%; } }
+
+/* Angebots-Starter: Einstieg in den Chat */
+.hv-starter__chat { display: flex; align-items: center; min-height: 44px; margin-top: 0.25rem; color: inherit; font-size: 0.95rem; font-weight: 600; text-decoration: underline; }

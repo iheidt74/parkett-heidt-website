@@ -3,27 +3,59 @@
  * Schritte und Folgefragen richten sich nach den gewählten Arbeiten.
  * Die Anfrage geht samt Fotos über /api/anfrage direkt raus. Klappt das nicht
  * oder möchte der Besucher lieber WhatsApp, sendet er den fertigen Text selbst.
+ * Der Chat (konfigurator-chat.js) stellt dieselben Fragen einzeln und füllt dieses Formular aus.
  */
 import './konfigurator.css';
+import { erstelleChat } from './konfigurator-chat.js';
+import { erklaerungenImFenster } from './konfigurator-erklaerung.js';
 document.addEventListener('DOMContentLoaded', function() {
   'use strict';
+  erklaerungenImFenster();
 
   const $ = (id) => document.getElementById(id);
   const value = (id) => $(id).value.trim();
   const data = { kundentyp: 'privat' };
   const geladen = Date.now();
   let current = 'arbeiten';
+  let modus = 'formular';
 
   const has = (field, option) => (data[field] || []).includes(option);
 
   // --- Welche Fragen sind gerade nötig? ---
   const nurFussleisten = () => has('arbeiten', 'sockelleisten') && data.arbeiten.length === 1;
-  const fussleistenAnbieten = () => !has('arbeiten', 'sockelleisten') && details();
+  const fussleistenAnbieten = () => !has('arbeiten', 'sockelleisten') && (verlegen() || schleifen());
   const mitFussleisten = () => has('arbeiten', 'sockelleisten') || (fussleistenAnbieten() && data.fussleistenDazu === 'ja');
-  const flaecheFreiwillig = () => (data.arbeiten || []).every(a => ['treppe', 'beratung', 'sockelleisten'].includes(a));
+  const verlegen = () => has('arbeiten', 'verlegen');
+  const schleifen = () => has('arbeiten', 'schleifen');
+  // Neuer und vorhandener Boden sind getrennte Fragen: Verlegen betrifft den neuen, der Rest den vorhandenen
+  const amBestand = () => ['schleifen', 'reparatur', 'pflege'].some(a => has('arbeiten', a));
+  const beides = () => verlegen() && amBestand();
+  const vorhandenFragen = () => amBestand() || (has('arbeiten', 'beratung') && !verlegen());
+  // Eine Treppe misst man in Stufen, Fußleisten in Metern
+  const flaecheFragen = () => (data.arbeiten || []).some(a => !['treppe', 'sockelleisten'].includes(a));
+  // Bei Schleifen und Treppe zusammen kann auch nur die Treppe gemeint sein
+  const flaecheNoetig = () => verlegen() || (schleifen() && !has('arbeiten', 'treppe'));
+  const vorhandenNoetig = () => amBestand() && !(schleifen() && has('arbeiten', 'treppe'));
   const aufzugFragen = () => !['', 'eg', 'keller'].includes(value('etage'));
-  // Nur beim Verlegen und Schleifen gibt es Zusatzfragen
-  const details = () => has('arbeiten', 'verlegen') || has('arbeiten', 'schleifen');
+  const details = () => verlegen() || amBestand();
+  const HOLZ = ['landhausdielen', 'massivholzdielen', 'stabparkett', 'holz'];
+  const holzVorhanden = () => schleifen() || (amBestand() && HOLZ.some(b => has('bodenVorhanden', b)));
+  const holzNeu = () => verlegen() && HOLZ.some(b => has('bodenart', b));
+  const holzFragen = () => holzVorhanden() || holzNeu();
+  const nachoelenFragen = () => has('arbeiten', 'pflege') && !schleifen() && holzVorhanden();
+  // Nur Holz lässt sich schleifen. „Anderes“ heißt dann „Anderer Holzboden“.
+  const passtZurArbeit = (boden) => (schleifen() ? !['vinyl', 'laminat', 'anderes'].includes(boden) : boden !== 'holz');
+
+  function vorhandenText() {
+    const arbeiten = ['schleifen', 'reparatur', 'pflege'].filter(a => has('arbeiten', a));
+    if (!arbeiten.length) return 'Um welchen Boden geht es?';
+    if (arbeiten.length > 1) return schleifen() ? 'Welchen Holzboden haben Sie?' : 'Welchen Boden haben Sie?';
+    return {
+      schleifen: 'Welcher Holzboden soll geschliffen werden?',
+      reparatur: 'Welcher Boden soll repariert werden?',
+      pflege: 'Welcher Boden soll gereinigt werden?'
+    }[arbeiten[0]];
+  }
 
   // Datumsfelder liefern JJJJ-MM-TT, das lässt sich direkt als Text vergleichen
   const heute = () => {
@@ -46,17 +78,35 @@ document.addEventListener('DOMContentLoaded', function() {
   // Grobe Schätzung: quadratische Räume plus 10 %, je Raum eine Tür abgezogen
   function geschaetzteMeter() {
     const flaeche = Number(value('flaeche'));
-    if (nurFussleisten() || !(flaeche > 0)) return 0;
+    if (!flaecheFragen() || !(flaeche > 0)) return 0;
     const raeume = Math.max(1, Number(value('raeume')) || 1);
     return Math.max(1, Math.round(4 * Math.sqrt(flaeche * raeume) * 1.1 - 0.9 * raeume));
   }
 
+  const lackFrage = () => schleifen() && data.versiegelung === 'lack';
+
   function refresh() {
-    $('flaecheReq').hidden = $('bodenReq').hidden = flaecheFreiwillig();
-    $('bodenFrage').textContent = has('arbeiten', 'verlegen') ? 'Welcher Boden soll verlegt werden?' : 'Welchen Boden haben Sie?';
+    // Böden, die nicht zur Arbeit passen, verschwinden samt Auswahl
+    const vorhandene = [...document.querySelectorAll('[data-field="bodenVorhanden"] .option-card')];
+    vorhandene.forEach(k => { k.hidden = !passtZurArbeit(k.dataset.value); });
+    data.bodenVorhanden = (data.bodenVorhanden || []).filter(passtZurArbeit);
+    mark(vorhandene, k => data.bodenVorhanden.includes(k.dataset.value));
+
+    $('flaecheReq').hidden = !flaecheNoetig();
+    $('vorhandenReq').hidden = !vorhandenNoetig();
+    $('vorhandenFrage').textContent = vorhandenText();
+    $('holzFrage').textContent = !holzVorhanden() ? 'Welche Holzart wünschen Sie?' : beides() ? 'Welche Holzart hat der vorhandene Boden?' : 'Welche Holzart ist es?';
     const sichtbar = {
-      verlegen: has('arbeiten', 'verlegen'),
-      schleifen: has('arbeiten', 'schleifen'),
+      verlegen: verlegen(),
+      schleifen: schleifen(),
+      vorhanden: vorhandenFragen(),
+      beides: beides(),
+      treppe: has('arbeiten', 'treppe'),
+      flaeche: flaecheFragen(),
+      nachoelen: nachoelenFragen(),
+      lack: lackFrage(),
+      holz: holzFragen(),
+      zustand: amBestand(),
       fussleistenFrage: fussleistenAnbieten(),
       neu: has('flArbeiten', 'neu'),
       zeitraum: data.zeitrahmen === 'zeitraum'
@@ -95,19 +145,20 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+  // Auswahl setzen: Liste bei Mehrfachauswahl, sonst ein einzelner Wert
+  function waehle(field, wert) {
+    data[field] = wert;
+    mark([...document.querySelectorAll(`.option-grid[data-field="${field}"] .option-card`)], c => [].concat(wert).includes(c.dataset.value));
+    refresh();
+  }
+
   document.querySelectorAll('.option-grid').forEach(grid => {
     const field = grid.dataset.field;
-    const cards = [...grid.querySelectorAll('.option-card')];
-    cards.forEach(card => makeButton(card, () => {
-      if (grid.dataset.multi === 'true') {
-        const old = data[field] || [];
-        data[field] = old.includes(card.dataset.value) ? old.filter(v => v !== card.dataset.value) : [...old, card.dataset.value];
-        mark(cards, c => data[field].includes(c.dataset.value));
-      } else {
-        data[field] = card.dataset.value;
-        mark(cards, c => c === card);
-      }
-      refresh();
+    grid.querySelectorAll('.option-card').forEach(card => makeButton(card, () => {
+      const wert = card.dataset.value;
+      if (grid.dataset.multi !== 'true') return waehle(field, wert);
+      const old = data[field] || [];
+      waehle(field, old.includes(wert) ? old.filter(v => v !== wert) : [...old, wert]);
     }));
   });
 
@@ -139,20 +190,24 @@ document.addEventListener('DOMContentLoaded', function() {
   $('flSchaetzung').addEventListener('click', () => { $('flMeter').value = geschaetzteMeter(); });
 
   // --- Schritte ---
-  function show(step) {
+  const wrapper = document.querySelector('.konfig-wrapper');
+
+  function show(step, ziel = wrapper) {
     document.querySelectorAll('.konfig-step').forEach(el => {
       const active = el.dataset.step === step;
       el.classList.toggle('active', active);
     });
     current = step;
+    wrapper.dataset.aktuell = step;
     refresh();
     if ($('konfig-toast')) $('konfig-toast').style.opacity = '0';
-    document.querySelector('.konfig-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (ziel) ziel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => {
     const forward = btn.dataset.nav === 'next';
     if (forward && !validate(current)) return;
+    if (!forward && modus === 'chat') return chat.zurueck();
     const list = steps();
     show(list[list.indexOf(current) + (forward ? 1 : -1)]);
   }));
@@ -164,32 +219,40 @@ document.addEventListener('DOMContentLoaded', function() {
     return false;
   }
 
-  function validate(step) {
+  // Liefert den ersten Fehler als [Meldung, Feld] oder null
+  function pruefe(step) {
     switch (step) {
       case 'arbeiten':
-        return data.arbeiten.length > 0 || fail('Bitte wählen Sie mindestens eine Arbeitsart.');
+        return data.arbeiten.length > 0 ? null : ['Bitte wählen Sie mindestens eine Arbeitsart.'];
       case 'boden':
-        if (flaecheFreiwillig()) return true;
-        if (!(data.bodenart || []).length) return fail('Bitte wählen Sie mindestens einen Bodenbelag.');
-        return Number(value('flaeche')) > 0 || fail('Bitte geben Sie die Gesamtfläche an.', 'flaeche');
+        if (vorhandenNoetig() && !data.bodenVorhanden.length) return ['Bitte wählen Sie den vorhandenen Boden aus.'];
+        if (verlegen() && !(data.bodenart || []).length) return ['Bitte wählen Sie den neuen Boden aus.'];
+        if (flaecheNoetig() && !(Number(value('flaeche')) > 0)) return ['Bitte geben Sie die Gesamtfläche an.', 'flaeche'];
+        if (beides() && Number(value('flaecheVerlegen')) > Number(value('flaeche'))) return ['Die neu zu verlegende Fläche ist größer als die Gesamtfläche.', 'flaecheVerlegen'];
+        return null;
       case 'fussleisten':
-        if (!(data.flArbeiten || []).length) return fail('Bitte wählen Sie, was mit den Fußleisten passieren soll.');
-        return true;
+        if (!(data.flArbeiten || []).length) return ['Bitte wählen Sie, was mit den Fußleisten passieren soll.'];
+        return null;
       case 'termin':
-        if (!/^\d{5}$/.test(value('plz'))) return fail('Bitte geben Sie Ihre Postleitzahl mit 5 Ziffern an.', 'plz');
-        if (!data.zeitrahmen) return fail('Bitte wählen Sie einen Zeitrahmen.');
-        if (data.zeitrahmen !== 'zeitraum') return true;
-        if (!value('terminVon')) return fail('Bitte wählen Sie das Datum „Von“.', 'terminVon');
-        if (value('terminVon') < heute()) return fail('Das Datum „Von“ liegt in der Vergangenheit.', 'terminVon');
-        if (!value('terminBis')) return fail('Bitte wählen Sie das Datum „Bis“.', 'terminBis');
-        return value('terminBis') >= value('terminVon') || fail('„Bis“ darf nicht vor „Von“ liegen.', 'terminBis');
+        if (!/^\d{5}$/.test(value('plz'))) return ['Bitte geben Sie Ihre Postleitzahl mit 5 Ziffern an.', 'plz'];
+        if (!data.zeitrahmen) return ['Bitte wählen Sie einen Zeitrahmen.'];
+        if (data.zeitrahmen !== 'zeitraum') return null;
+        if (!value('terminVon')) return ['Bitte wählen Sie das Datum „Von“.', 'terminVon'];
+        if (value('terminVon') < heute()) return ['Das Datum „Von“ liegt in der Vergangenheit.', 'terminVon'];
+        if (!value('terminBis')) return ['Bitte wählen Sie das Datum „Bis“.', 'terminBis'];
+        return value('terminBis') >= value('terminVon') ? null : ['„Bis“ darf nicht vor „Von“ liegen.', 'terminBis'];
       case 'kontakt':
-        if (!value('name')) return fail('Bitte geben Sie Ihren Namen ein.', 'name');
-        if (value('telefon').replace(/\D/g, '').length < 6) return fail('Bitte geben Sie Ihre Telefonnummer ein.', 'telefon');
-        if (!$('email').checkValidity()) return fail('Bitte prüfen Sie Ihre E-Mail-Adresse oder lassen Sie das Feld leer.', 'email');
-        return $('dsgvo').checked || fail('Bitte stimmen Sie der Datenschutzerklärung zu.', 'dsgvo');
+        if (!value('name')) return ['Bitte geben Sie Ihren Namen ein.', 'name'];
+        if (value('telefon').replace(/\D/g, '').length < 6) return ['Bitte geben Sie Ihre Telefonnummer ein.', 'telefon'];
+        if (!$('email').checkValidity()) return ['Bitte prüfen Sie Ihre E-Mail-Adresse oder lassen Sie das Feld leer.', 'email'];
+        return $('dsgvo').checked ? null : ['Bitte stimmen Sie der Datenschutzerklärung zu.', 'dsgvo'];
     }
-    return true;
+    return null;
+  }
+
+  function validate(step) {
+    const fehler = pruefe(step);
+    return !fehler || fail(...fehler);
   }
 
   let toastTimer;
@@ -217,25 +280,36 @@ document.addEventListener('DOMContentLoaded', function() {
       .map(c => c.textContent.trim()).join(', ');
   }
 
+  // Beim Verlegen der neue Boden, sonst der vorhandene
+  const bodenLabel = () => (verlegen() ? label('bodenart') : vorhandenFragen() ? label('bodenVorhanden') : '');
+  const holzLabel = () => label('holzart') && label('holzart') + (beides() ? ` (${holzVorhanden() ? 'vorhandener' : 'neuer'} Boden)` : '');
+
   function section(title, rows) {
     const lines = rows.filter(row => row && row[1]).map(([name, text]) => `${name}: ${text}`);
     return lines.length ? [title.toUpperCase(), ...lines, ''] : [];
   }
 
   function buildText() {
-    const mitBoden = steps().includes('boden');
-    const verlegen = has('arbeiten', 'verlegen');
     const neu = has('flArbeiten', 'neu');
     const einheit = (id, unit) => value(id) && `${value(id)} ${unit}`.trim();
     return [
       ...section('Auftrag', [
         ['Arbeiten', label('arbeiten')],
-        mitBoden && ['Boden', label('bodenart')],
-        mitBoden && ['Fläche', einheit('flaeche', 'm²')],
-        mitBoden && ['Räume', value('raeume')],
-        verlegen && ['Alter Boden raus', label('altbodenRaus')],
-        verlegen && ['Neuer Boden vorhanden', label('bodenGekauft')],
-        has('arbeiten', 'schleifen') && ['Versiegelung', label('versiegelung')],
+        ...(beides()
+          ? [['Vorhandener Boden', label('bodenVorhanden')], ['Neuer Boden', label('bodenart')]]
+          : [['Boden', bodenLabel()]]),
+        holzFragen() && ['Holzart', holzLabel()],
+        amBestand() && ['Zustand', label('zustand')],
+        nachoelenFragen() && ['Nachölen', label('nachoelen')],
+        flaecheFragen() && ['Fläche', einheit('flaeche', 'm²')],
+        beides() && ['Davon neu verlegen', einheit('flaecheVerlegen', 'm²')],
+        flaecheFragen() && ['Räume', value('raeume')],
+        verlegen() && ['Alter Boden raus', label('altbodenRaus')],
+        verlegen() && ['Neuer Boden vorhanden', label('bodenGekauft')],
+        schleifen() && ['Oberfläche', label('versiegelung')],
+        lackFrage() && ['Lack', label('lackart')],
+        has('arbeiten', 'treppe') && ['Treppe heute', label('treppeMaterial')],
+        has('arbeiten', 'treppe') && ['Stufen', value('treppeStufen')],
         fussleistenAnbieten() && ['Fußleisten dazu', label('fussleistenDazu')]
       ]),
       ...(mitFussleisten() ? section('Fußleisten', [
@@ -261,17 +335,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // --- Dieselben Angaben als einzelne Felder, für die Übergabe an ein CRM ---
   function buildDaten() {
-    const mitBoden = steps().includes('boden');
-    const verlegen = has('arbeiten', 'verlegen');
     const neu = has('flArbeiten', 'neu');
     return {
       arbeiten: label('arbeiten'),
-      boden: mitBoden ? label('bodenart') : '',
-      flaecheM2: mitBoden && Number(value('flaeche')) || '',
-      raeume: mitBoden && Number(value('raeume')) || '',
-      alterBodenRaus: verlegen ? label('altbodenRaus') : '',
-      neuerBodenVorhanden: verlegen ? label('bodenGekauft') : '',
-      versiegelung: has('arbeiten', 'schleifen') ? label('versiegelung') : '',
+      boden: bodenLabel(),
+      bodenVorhanden: beides() ? label('bodenVorhanden') : '',
+      holzart: holzFragen() ? holzLabel() : '',
+      zustand: amBestand() ? label('zustand') : '',
+      nachoelen: nachoelenFragen() ? label('nachoelen') : '',
+      flaecheM2: flaecheFragen() && Number(value('flaeche')) || '',
+      flaecheVerlegenM2: beides() && Number(value('flaecheVerlegen')) || '',
+      raeume: flaecheFragen() && Number(value('raeume')) || '',
+      treppeMaterial: has('arbeiten', 'treppe') ? label('treppeMaterial') : '',
+      treppeStufen: has('arbeiten', 'treppe') && Number(value('treppeStufen')) || '',
+      alterBodenRaus: verlegen() ? label('altbodenRaus') : '',
+      neuerBodenVorhanden: verlegen() ? label('bodenGekauft') : '',
+      versiegelung: schleifen() ? label('versiegelung') : '',
+      lackart: lackFrage() ? label('lackart') : '',
       fussleisten: mitFussleisten() ? label('flArbeiten') : '',
       fussleistenMeter: mitFussleisten() && Number(value('flMeter')) || '',
       fussleistenBesorgt: mitFussleisten() && neu ? label('flLieferung') : '',
@@ -342,6 +422,7 @@ document.addEventListener('DOMContentLoaded', function() {
       eintrag.append(bild, weg);
       return eintrag;
     }));
+    $('fotoFeld').dispatchEvent(new Event('fotosneu')); // für den Chat
   }
 
   $('fotos').addEventListener('change', async () => {
@@ -423,5 +504,34 @@ document.addEventListener('DOMContentLoaded', function() {
     window.open($('sendWhatsapp').href, '_blank', 'noopener');
   });
 
+  // --- Formular oder Chat: beide füllen dieselben Felder ---
+  const modusButtons = [...document.querySelectorAll('[data-modus-wahl]')];
+  const chat = erstelleChat({
+    data, fotos, steps, pruefe, waehle, geschaetzteMeter,
+    zeigeChat(titel, anteil) {
+      if (current !== 'chat') show('chat', null);
+      document.querySelector('.step-indicator').textContent = titel;
+      document.querySelector('.progress-bar-fill').style.width = Math.max(4, anteil * 100) + '%';
+    },
+    fertig(ziel) {
+      show('kontakt', ziel);
+      document.querySelector('.step-indicator').textContent = 'Letzter Schritt: Kontaktdaten';
+    }
+  });
+
+  function setzeModus(neu, optionen) {
+    if (neu === modus) return;
+    modus = neu;
+    wrapper.dataset.modus = neu;
+    modusButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modusWahl === neu)));
+    if (neu === 'chat') return chat.oeffnen(current, optionen);
+    chat.schliessen();
+    // Im Formular geht es bei der ersten Angabe weiter, die noch fehlt
+    show(steps().find(step => pruefe(step)) || 'kontakt');
+  }
+
+  modusButtons.forEach(b => b.addEventListener('click', () => setzeModus(b.dataset.modusWahl)));
+
   refresh();
+  if (params.get('modus') === 'chat') setzeModus('chat', { springen: false });
 });

@@ -1,0 +1,96 @@
+/**
+ * KI für den Chat: versteht freie Texte und wählt die nächsten Fragen aus.
+ *
+ * Die KI schreibt selbst keinen Text an Kunden. Sie nennt nur Kennungen aus lib/chat-felder.js,
+ * hier geprüft und als Oberfläche nach A2UI 1.0 zurückgegeben. So kann sie weder Preise noch Zusagen erfinden.
+ * Ist sie nicht eingerichtet oder fällt sie aus, stellt der Chat seine festen Fragen selbst.
+ *
+ * KI_ANBIETER  Umgebungsvariable bei Vercel. Bisher gibt es nur "demo" (nachgestellt, kostenlos).
+ *              In Vorschauen läuft demo von selbst, auf der echten Website bleibt die KI ohne Eintrag aus.
+ */
+import { demo } from '../lib/chat-demo.js';
+import { angabenPruefen, vorschlagPruefen, AUSKUENFTE } from '../lib/chat-felder.js';
+
+const ANBIETER = { demo };
+const MAX_TEXT = 500;
+const MAX_BYTES = 6000;
+const MAX_ANFRAGEN = 40; // je Besucher in 10 Minuten, siehe zuViele()
+const FENSTER = 600_000;
+export const KATALOG = 'https://parkettheidt.de/a2ui/anfrage/v1';
+
+const aktiv = () => process.env.KI_ANBIETER || (process.env.VERCEL_ENV === 'preview' ? 'demo' : '');
+const fehler = (status, grund) => Response.json({ ok: false, grund }, { status });
+
+function vonEigenerSeite(request) {
+  try {
+    const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
+    return new URL(request.headers.get('origin')).host === host;
+  } catch {
+    return false;
+  }
+}
+
+// Erste Bremse je laufender Funktion. Die feste Grenze setzen Firewall-Regel und Monatslimit beim Anbieter.
+const zugriffe = new Map();
+function zuViele(request) {
+  const wer = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim();
+  const jetzt = Date.now();
+  if (zugriffe.size > 5000) zugriffe.clear();
+  const bisher = (zugriffe.get(wer) || []).filter(zeit => jetzt - zeit < FENSTER);
+  zugriffe.set(wer, [...bisher, jetzt]);
+  return bisher.length >= MAX_ANFRAGEN;
+}
+
+/** E-Mail-Adressen und Telefonnummern bekommt die KI nicht zu sehen. Postleitzahlen und Flächen bleiben. */
+export const ohneKontakt = (text) => text
+  .replace(/[^\s@]+@[^\s@]+/g, '[entfernt]')
+  .replace(/(?:\+|\b0)\d(?:[\s/().-]*\d){5,}/g, '[entfernt]');
+
+function oberflaeche({ angaben, fragen, auskunft, notieren }) {
+  const teile = [
+    ...(auskunft ? [{ id: 'auskunft', component: 'Auskunft', nummer: AUSKUENFTE.indexOf(auskunft) }] : []),
+    ...(notieren ? [{ id: 'notiz', component: 'Notiz' }] : []),
+    ...fragen.map(feld => ({ id: `frage_${feld}`, component: 'Frage', feld }))
+  ];
+  return [
+    { version: '1.0', createSurface: { surfaceId: 'anfrage', catalogId: KATALOG } },
+    { version: '1.0', updateDataModel: { surfaceId: 'anfrage', path: '/angaben', value: angaben } },
+    { version: '1.0', updateComponents: { surfaceId: 'anfrage', components: [
+      { id: 'root', component: 'Formular', children: teile.map(t => t.id) }, ...teile
+    ] } }
+  ];
+}
+
+/** Sagt der Seite, ob der Chat mit KI läuft. */
+export function GET() {
+  const anbieter = aktiv();
+  return Response.json({ ki: Object.hasOwn(ANBIETER, anbieter), demo: anbieter === 'demo' }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+export async function POST(request) {
+  if (!vonEigenerSeite(request)) return fehler(403, 'herkunft');
+  const anbieter = aktiv();
+  if (!Object.hasOwn(ANBIETER, anbieter)) return fehler(503, 'nicht-eingerichtet');
+  if (zuViele(request)) return fehler(429, 'zu-viele');
+
+  let eingabe;
+  try {
+    const roh = await request.text();
+    if (roh.length > MAX_BYTES) return fehler(413, 'zu-lang');
+    eingabe = Object(JSON.parse(roh));
+  } catch {
+    return fehler(400, 'ungueltig');
+  }
+  const text = ohneKontakt(String(eingabe.text ?? '').trim().slice(0, MAX_TEXT));
+  const stand = angabenPruefen(eingabe.stand);
+  delete stand.plz;
+  const offen = (Array.isArray(eingabe.offen) ? eingabe.offen : []).filter(f => typeof f === 'string').slice(0, 40);
+
+  try {
+    const vorschlag = await ANBIETER[anbieter]({ text, stand, offen });
+    return Response.json({ ok: true, nachrichten: oberflaeche(vorschlagPruefen(vorschlag, stand)) });
+  } catch (e) {
+    console.error('KI im Chat fehlgeschlagen:', e.name); // ohne Kundentext
+    return fehler(502, 'ki');
+  }
+}
