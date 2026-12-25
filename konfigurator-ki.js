@@ -23,8 +23,8 @@ export async function frageKi(eingabe) {
     body: JSON.stringify(eingabe),
     signal: AbortSignal.timeout(12_000)
   });
-  const { ok, nachrichten } = await antwort.json();
-  if (!ok) throw new Error('KI nicht erreichbar');
+  const { ok, nachrichten, grund } = await antwort.json();
+  if (!ok) throw new Error(grund);
 
   const prozessor = new MessageProcessor([katalog]);
   try {

@@ -5,20 +5,35 @@
  * hier geprüft und als Oberfläche nach A2UI 1.0 zurückgegeben. So kann sie weder Preise noch Zusagen erfinden.
  * Ist sie nicht eingerichtet oder fällt sie aus, stellt der Chat seine festen Fragen selbst.
  *
- * KI_ANBIETER  Umgebungsvariable bei Vercel. Bisher gibt es nur "demo" (nachgestellt, kostenlos).
- *              In Vorschauen läuft demo von selbst, auf der echten Website bleibt die KI ohne Eintrag aus.
+ * Umgebungsvariablen bei Vercel:
+ *   MISTRAL_API_KEY     schaltet die KI von Mistral ein, siehe lib/chat-mistral.js
+ *   OPENROUTER_API_KEY  dasselbe Modell über OpenRouter, nur zum Testen: auf der echten Website ohne Wirkung
+ *   KI_ANBIETER         nur bei Bedarf: "aus" schaltet die KI ab, sonst "mistral", "openrouter" oder "demo" (nachgestellt, ohne Kosten)
+ * Ohne Einträge läuft in Vorschauen demo, auf der echten Website bleibt die KI aus.
  */
 import { demo } from '../lib/chat-demo.js';
+import { mistral, openrouter } from '../lib/chat-mistral.js';
 import { angabenPruefen, vorschlagPruefen, AUSKUENFTE } from '../lib/chat-felder.js';
 
-const ANBIETER = { demo };
-const MAX_TEXT = 500;
+const ANBIETER = { demo, mistral, openrouter };
+const MAX_TEXT = 1200; // wie das Textfeld am Anfang des Chats
 const MAX_BYTES = 6000;
 const MAX_ANFRAGEN = 40; // je Besucher in 10 Minuten, siehe zuViele()
 const FENSTER = 600_000;
 export const KATALOG = 'https://parkettheidt.de/a2ui/anfrage/v1';
 
-const aktiv = () => process.env.KI_ANBIETER || (process.env.VERCEL_ENV === 'preview' ? 'demo' : '');
+function aktiv() {
+  const { KI_ANBIETER, MISTRAL_API_KEY, OPENROUTER_API_KEY, VERCEL_ENV } = process.env;
+  const bereit = {
+    mistral: Boolean(MISTRAL_API_KEY),
+    openrouter: Boolean(OPENROUTER_API_KEY) && VERCEL_ENV !== 'production',
+    demo: istVorschau() || KI_ANBIETER === 'demo'
+  };
+  if (KI_ANBIETER) return bereit[KI_ANBIETER] ? KI_ANBIETER : '';
+  return Object.keys(bereit).find(name => bereit[name]) || '';
+}
+// In Vorschauen zeigt der Chat, welche KI läuft und woran sie scheitert
+const istVorschau = () => process.env.VERCEL_ENV === 'preview';
 const fehler = (status, grund) => Response.json({ ok: false, grund }, { status });
 
 function vonEigenerSeite(request) {
@@ -61,10 +76,28 @@ function oberflaeche({ angaben, fragen, auskunft, notieren }) {
   ];
 }
 
+/** Nur in Vorschauen: /api/chat?pruefen schickt der KI eine Testanfrage und zeigt das Ergebnis als Text. */
+async function pruefen(anbieter) {
+  const text = '40 m² Eiche abschleifen, viele Kratzer';
+  const zeige = (...zeilen) => new Response(zeilen.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  if (anbieter === 'demo') return zeige('Es läuft nur die nachgestellte KI.', 'In dieser Vorschau ist kein Schlüssel eingetragen.');
+  if (!Object.hasOwn(ANBIETER, anbieter)) return zeige('Die KI ist ausgeschaltet.');
+  const beginn = Date.now();
+  try {
+    const { angaben, fragen } = vorschlagPruefen(await ANBIETER[anbieter]({ text, stand: {}, offen: ['arbeiten'] }), {});
+    return zeige(`Die KI antwortet (${anbieter}, ${Date.now() - beginn} ms).`, `Testanfrage: ${text}`, `Verstanden: ${JSON.stringify(angaben)}`, `Fragen, die sie vorschlägt (der Chat zeigt davon nur die passenden): ${fragen.join(', ')}`);
+  } catch (e) {
+    return zeige('Die KI antwortet nicht.', `Grund: ${e.name}`);
+  }
+}
+
 /** Sagt der Seite, ob der Chat mit KI läuft. */
-export function GET() {
+export function GET(request) {
   const anbieter = aktiv();
-  return Response.json({ ki: Object.hasOwn(ANBIETER, anbieter), demo: anbieter === 'demo' }, { headers: { 'Cache-Control': 'no-store' } });
+  if (istVorschau() && new URL(request.url).searchParams.has('pruefen')) {
+    return zuViele(request) ? fehler(429, 'zu-viele') : pruefen(anbieter);
+  }
+  return Response.json({ ki: Object.hasOwn(ANBIETER, anbieter), test: istVorschau() ? anbieter : '' }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request) {
@@ -91,6 +124,6 @@ export async function POST(request) {
     return Response.json({ ok: true, nachrichten: oberflaeche(vorschlagPruefen(vorschlag, stand)) });
   } catch (e) {
     console.error('KI im Chat fehlgeschlagen:', e.name); // ohne Kundentext
-    return fehler(502, 'ki');
+    return fehler(502, istVorschau() ? e.name : 'ki');
   }
 }
