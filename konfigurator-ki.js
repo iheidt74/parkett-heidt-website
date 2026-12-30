@@ -15,7 +15,7 @@ const katalog = new Catalog(KATALOG, '1.0', [
   { name: 'Notiz', schema: z.object({}) }
 ]);
 
-/** Liefert { angaben, fragen, auskunft, notieren } oder wirft einen Fehler. */
+/** Liefert { angaben, fragen, ohne, auskunft, notieren } oder wirft einen Fehler. */
 export async function frageKi(eingabe) {
   const antwort = await fetch('/api/chat', {
     method: 'POST',
@@ -35,6 +35,7 @@ export async function frageKi(eingabe) {
     const vom = (typ) => teile.filter(t => t.type === typ).map(t => t.properties);
     return {
       angaben: { ...flaeche.dataModel.get('/angaben') },
+      ohne: { ...flaeche.dataModel.get('/ohne') },
       fragen: vom('Frage').map(f => f.feld),
       auskunft: vom('Auskunft')[0]?.nummer,
       notieren: vom('Notiz').length > 0

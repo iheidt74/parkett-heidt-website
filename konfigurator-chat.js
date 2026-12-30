@@ -95,7 +95,8 @@ export function erstelleChat(formular) {
   let amAnfang = true; // freie Beschreibung noch nicht abgeschickt oder übersprungen
   let beschreibung = '';
 
-  // Mit KI: { frageKi, plan, blasen }. plan = Fragen, die sie zuletzt ausgewählt hat
+  // Mit KI: { frageKi, plan, blasen, ohne }. plan = Fragen, die sie zuletzt ausgewählt hat,
+  // ohne = Antworten je Frage, die nach der Beschreibung nicht passen
   let ki = null;
   let laedt = false;
   let geantwortet = false;
@@ -171,7 +172,11 @@ export function erstelleChat(formular) {
 
   function auswahl(f) {
     const liste = neu('div', 'chat-auswahl');
-    const karten = [...grid(f).querySelectorAll('[data-value]:not([hidden])')];
+    const alle = [...grid(f).querySelectorAll('[data-value]:not([hidden])')];
+    // Beim Ändern stehen wieder alle zur Wahl
+    const ohne = (ki && f !== aktuell && ki.ohne[f.feld]) || [];
+    const passend = alle.filter(k => !ohne.includes(k.dataset.value) || [].concat(formular.data[f.feld] || []).includes(k.dataset.value));
+    const karten = passend.some(k => k.dataset.value !== 'offen') ? passend : alle;
     const mehrere = mehrfach(f);
     const weiterKnopf = neu('button', 'chat-weiter', 'Weiter');
     const gewaehlt = () => [].concat(formular.data[f.feld] || []);
@@ -194,10 +199,17 @@ export function erstelleChat(formular) {
     });
     if (karten.some(k => k.querySelector('img'))) liste.classList.add('chat-auswahl--bild');
     const erklaerung = grid(f).parentElement.querySelector(':scope > .konfig-erklaerung');
-    if (!mehrere) return erklaerung ? [liste, erklaerung.cloneNode(true)] : [liste];
+    const mehr = neu('button', 'chat-ueberspringen', 'Nichts dabei? Alle Antworten zeigen');
+    mehr.addEventListener('click', () => {
+      delete ki.ohne[f.feld];
+      mehr.closest('.chat-paar').replaceWith(offeneFrage(f));
+      $(frageId(f)).focus({ preventScroll: true });
+    });
+    const dazu = karten.length < alle.length ? [mehr] : [];
+    if (!mehrere) return [liste, ...dazu, ...(erklaerung ? [erklaerung.cloneNode(true)] : [])];
     sperre();
     weiterKnopf.addEventListener('click', () => weiter(f));
-    return [neu('p', 'chat-hinweis', 'Mehrere Antworten sind möglich.'), liste, weiterKnopf];
+    return [neu('p', 'chat-hinweis', 'Mehrere Antworten sind möglich.'), liste, weiterKnopf, ...dazu];
   }
 
   // --- Fotos: dasselbe Feld wie im Formular, mit Vorschau und Löschen ---
@@ -517,7 +529,8 @@ export function erstelleChat(formular) {
     }
   }
 
-  function uebernehme(text, { angaben, fragen: plan, auskunft, notieren }) {
+  function uebernehme(text, { angaben, ohne, fragen: plan, auskunft, notieren }) {
+    Object.assign(ki.ohne, ohne);
     const gesetzt = FRAGEN.filter(f => Object.hasOwn(angaben, name(f)));
     const vorher = new Map(gesetzt.map(f => [f, antwortText(f)]));
     gesetzt.forEach(f => {
@@ -556,7 +569,7 @@ export function erstelleChat(formular) {
       if (!status.ki) return;
       const { frageKi } = await import('./konfigurator-ki.js');
       return () => {
-        ki = { frageKi, plan: ['arbeiten'], blasen: [], test: status.test };
+        ki = { frageKi, plan: ['arbeiten'], blasen: [], ohne: {}, test: status.test };
         begruessung.textContent = 'Guten Tag! Ich bin der KI-Assistent von Parkett Heidt. Beschreiben Sie einfach, worum es geht. Danach frage ich nur, was noch fehlt. Name und Telefonnummer bitte erst am Ende.'
           + (status.test === 'demo' ? ' (Test mit nachgestellter KI)' : status.test ? ` (Test mit echter KI über ${status.test})` : '');
       };

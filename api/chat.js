@@ -61,7 +61,7 @@ export const ohneKontakt = (text) => text
   .replace(/[^\s@]+@[^\s@]+/g, '[entfernt]')
   .replace(/(?:\+|\b0)\d(?:[\s/().-]*\d){5,}/g, '[entfernt]');
 
-function oberflaeche({ angaben, fragen, auskunft, notieren }) {
+function oberflaeche({ angaben, fragen, ohne, auskunft, notieren }) {
   const teile = [
     ...(auskunft ? [{ id: 'auskunft', component: 'Auskunft', nummer: AUSKUENFTE.indexOf(auskunft) }] : []),
     ...(notieren ? [{ id: 'notiz', component: 'Notiz' }] : []),
@@ -70,6 +70,7 @@ function oberflaeche({ angaben, fragen, auskunft, notieren }) {
   return [
     { version: '1.0', createSurface: { surfaceId: 'anfrage', catalogId: KATALOG } },
     { version: '1.0', updateDataModel: { surfaceId: 'anfrage', path: '/angaben', value: angaben } },
+    { version: '1.0', updateDataModel: { surfaceId: 'anfrage', path: '/ohne', value: ohne } },
     { version: '1.0', updateComponents: { surfaceId: 'anfrage', components: [
       { id: 'root', component: 'Formular', children: teile.map(t => t.id) }, ...teile
     ] } }
@@ -84,8 +85,8 @@ async function pruefen(anbieter) {
   if (!Object.hasOwn(ANBIETER, anbieter)) return zeige('Die KI ist ausgeschaltet.');
   const beginn = Date.now();
   try {
-    const { angaben, fragen } = vorschlagPruefen(await ANBIETER[anbieter]({ text, stand: {}, offen: ['arbeiten'] }), {});
-    return zeige(`Die KI antwortet (${anbieter}, ${Date.now() - beginn} ms).`, `Testanfrage: ${text}`, `Verstanden: ${JSON.stringify(angaben)}`, `Fragen, die sie vorschlägt (der Chat zeigt davon nur die passenden): ${fragen.join(', ')}`);
+    const { angaben, fragen, ohne } = vorschlagPruefen(await ANBIETER[anbieter]({ text, stand: {}, offen: ['arbeiten'] }), {});
+    return zeige(`Die KI antwortet (${anbieter}, ${Date.now() - beginn} ms).`, `Testanfrage: ${text}`, `Verstanden: ${JSON.stringify(angaben)}`, `Ausgeblendete Antworten: ${JSON.stringify(ohne)}`, `Fragen, die sie vorschlägt (der Chat zeigt davon nur die passenden): ${fragen.join(', ')}`);
   } catch (e) {
     return zeige('Die KI antwortet nicht.', `Grund: ${e.name}`);
   }
