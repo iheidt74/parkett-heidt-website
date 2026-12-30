@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Bei Schleifen und Treppe zusammen kann auch nur die Treppe gemeint sein
   const flaecheNoetig = () => verlegen() || (schleifen() && !has('arbeiten', 'treppe'));
   const vorhandenNoetig = () => amBestand() && !(schleifen() && has('arbeiten', 'treppe'));
-  const aufzugFragen = () => !['', 'eg', 'keller'].includes(value('etage'));
+  const aufzugFragen = () => etageFragen() && !['', 'eg', 'keller'].includes(value('etage'));
   const details = () => verlegen() || amBestand();
   const HOLZ = ['landhausdielen', 'massivholzdielen', 'stabparkett', 'holz'];
   const holzVorhanden = () => schleifen() || (amBestand() && HOLZ.some(b => has('bodenVorhanden', b)));
@@ -44,7 +44,21 @@ document.addEventListener('DOMContentLoaded', function() {
   const holzFragen = () => holzVorhanden() || holzNeu();
   const nachoelenFragen = () => has('arbeiten', 'pflege') && !schleifen() && holzVorhanden();
   // Nur Holz lässt sich schleifen. „Anderes“ heißt dann „Anderer Holzboden“.
-  const passtZurArbeit = (boden) => (schleifen() ? !['vinyl', 'laminat', 'anderes'].includes(boden) : boden !== 'holz');
+  // Sonst erscheint „Anderer Holzboden“ nur, wenn es schon gewählt ist, etwa durch die KI im Chat.
+  const passtZurArbeit = (boden) => (schleifen() ? !['vinyl', 'laminat', 'anderes'].includes(boden) : boden !== 'holz' || has('bodenVorhanden', 'holz'));
+  // Reinigen behebt keine Dellen, Fugen oder losen Stellen, eine Reparatur keinen matten Boden. Matt wird nur Holz.
+  function passtZumZustand(zustand) {
+    if (has('zustand', zustand)) return true; // schon Gewähltes bleibt sichtbar
+    if (['dellen', 'fugen', 'lose'].includes(zustand)) return schleifen() || has('arbeiten', 'reparatur');
+    if (zustand !== 'matt') return true;
+    const boeden = data.bodenVorhanden || [];
+    const ohneHolz = boeden.length > 0 && boeden.every(b => ['vinyl', 'laminat'].includes(b));
+    return !ohneHolz && (schleifen() || has('arbeiten', 'pflege'));
+  }
+  // Wer den neuen Boden noch nicht kennt, hat ihn auch nicht gekauft
+  const gekauftFragen = () => verlegen() && !((data.bodenart || []).length === 1 && has('bodenart', 'offen'));
+  // Für eine reine Beratung sind Etage und Aufzug unwichtig
+  const etageFragen = () => data.arbeiten.some(a => a !== 'beratung');
 
   function vorhandenText() {
     const arbeiten = ['schleifen', 'reparatur', 'pflege'].filter(a => has('arbeiten', a));
@@ -92,6 +106,8 @@ document.addEventListener('DOMContentLoaded', function() {
     data.bodenVorhanden = (data.bodenVorhanden || []).filter(passtZurArbeit);
     mark(vorhandene, k => data.bodenVorhanden.includes(k.dataset.value));
 
+    document.querySelectorAll('[data-field="zustand"] .option-card').forEach(k => { k.hidden = !passtZumZustand(k.dataset.value); });
+
     $('flaecheReq').hidden = !flaecheNoetig();
     $('vorhandenReq').hidden = !vorhandenNoetig();
     $('vorhandenFrage').textContent = vorhandenText();
@@ -107,6 +123,8 @@ document.addEventListener('DOMContentLoaded', function() {
       lack: lackFrage(),
       holz: holzFragen(),
       zustand: amBestand(),
+      gekauft: gekauftFragen(),
+      etage: etageFragen(),
       fussleistenFrage: fussleistenAnbieten(),
       neu: has('flArbeiten', 'neu'),
       zeitraum: data.zeitrahmen === 'zeitraum'
@@ -305,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function() {
         beides() && ['Davon neu verlegen', einheit('flaecheVerlegen', 'm²')],
         flaecheFragen() && ['Räume', value('raeume')],
         verlegen() && ['Alter Boden raus', label('altbodenRaus')],
-        verlegen() && ['Neuer Boden vorhanden', label('bodenGekauft')],
+        gekauftFragen() && ['Neuer Boden vorhanden', label('bodenGekauft')],
         schleifen() && ['Oberfläche', label('versiegelung')],
         lackFrage() && ['Lack', label('lackart')],
         has('arbeiten', 'treppe') && ['Treppe heute', label('treppeMaterial')],
@@ -319,7 +337,7 @@ document.addEventListener('DOMContentLoaded', function() {
       ]) : []),
       ...section('Ort und Termin', [
         ['PLZ', value('plz')],
-        ['Etage', value('etage') && $('etage').selectedOptions[0].textContent],
+        etageFragen() && ['Etage', value('etage') && $('etage').selectedOptions[0].textContent],
         aufzugFragen() && ['Aufzug', label('aufzug')],
         ['Zeitraum', data.zeitrahmen === 'zeitraum' ? `${datum('terminVon')} bis ${datum('terminBis')}` : label('zeitrahmen')]
       ]),
@@ -349,14 +367,14 @@ document.addEventListener('DOMContentLoaded', function() {
       treppeMaterial: has('arbeiten', 'treppe') ? label('treppeMaterial') : '',
       treppeStufen: has('arbeiten', 'treppe') && Number(value('treppeStufen')) || '',
       alterBodenRaus: verlegen() ? label('altbodenRaus') : '',
-      neuerBodenVorhanden: verlegen() ? label('bodenGekauft') : '',
+      neuerBodenVorhanden: gekauftFragen() ? label('bodenGekauft') : '',
       versiegelung: schleifen() ? label('versiegelung') : '',
       lackart: lackFrage() ? label('lackart') : '',
       fussleisten: mitFussleisten() ? label('flArbeiten') : '',
       fussleistenMeter: mitFussleisten() && Number(value('flMeter')) || '',
       fussleistenBesorgt: mitFussleisten() && neu ? label('flLieferung') : '',
       plz: value('plz'),
-      etage: value('etage') && $('etage').selectedOptions[0].textContent,
+      etage: etageFragen() && value('etage') ? $('etage').selectedOptions[0].textContent : '',
       aufzug: aufzugFragen() ? label('aufzug') : '',
       zeitraum: data.zeitrahmen === 'zeitraum' ? `${datum('terminVon')} bis ${datum('terminBis')}` : label('zeitrahmen'),
       kundentyp: data.kundentyp,
